@@ -1,0 +1,172 @@
+{{ 'fw-content.css' | asset_url | stylesheet_tag }}
+
+<section
+  class="fw-page fw-contact color-{{ section.settings.color_scheme }}"
+  style="padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;"
+>
+  <div class="fw-page__inner fw-contact__inner">
+    <header class="fw-contact__header">
+      <h1 class="fw-page__title">{{ section.settings.heading | default: page.title | escape }}</h1>
+      {%- if section.settings.subheading != blank -%}
+        <p class="fw-contact__lede">{{ section.settings.subheading | escape }}</p>
+      {%- elsif page.content != blank -%}
+        <div class="fw-contact__lede fw-rte">{{ page.content }}</div>
+      {%- endif -%}
+    </header>
+
+    {%- form 'contact', id: 'fw-contact-form', class: 'fw-contact__form' -%}
+      {%- if form.posted_successfully? -%}
+        <p class="fw-contact__success" role="status">
+          {{ section.settings.success_message | escape }}
+        </p>
+      {%- else -%}
+        {%- if form.errors != blank -%}
+          <div class="fw-contact__errors" role="alert">
+            {{ form.errors | default_errors }}
+          </div>
+        {%- endif -%}
+
+        <div class="fw-contact__fields">
+          <label class="fw-contact__field">
+            <span class="fw-contact__label">{{ section.settings.name_label | escape }}</span>
+            <input
+              class="fw-contact__input"
+              type="text"
+              name="contact[name]"
+              autocomplete="name"
+              required
+              value="{% if form.name %}{{ form.name }}{% elsif customer %}{{ customer.name }}{% endif %}"
+            >
+          </label>
+
+          <label class="fw-contact__field">
+            <span class="fw-contact__label">{{ section.settings.email_label | escape }}</span>
+            <input
+              class="fw-contact__input"
+              type="email"
+              name="contact[email]"
+              autocomplete="email"
+              required
+              spellcheck="false"
+              value="{% if form.email %}{{ form.email }}{% elsif customer %}{{ customer.email }}{% endif %}"
+            >
+          </label>
+
+          <label class="fw-contact__field">
+            <span class="fw-contact__label">{{ section.settings.phone_label | escape }}</span>
+            <input
+              class="fw-contact__input"
+              type="tel"
+              name="contact[phone]"
+              autocomplete="tel"
+              value="{% if form.phone %}{{ form.phone }}{% elsif customer %}{{ customer.phone }}{% endif %}"
+            >
+          </label>
+
+          <label class="fw-contact__field fw-contact__field--full">
+            <span class="fw-contact__label">{{ section.settings.message_label | escape }}</span>
+            <textarea
+              class="fw-contact__input fw-contact__textarea"
+              name="contact[body]"
+              rows="5"
+              required
+            >{% if form.body %}{{ form.body }}{% endif %}</textarea>
+          </label>
+        </div>
+
+        <button type="submit" class="fw-btn fw-contact__submit">
+          {{ section.settings.button_label | escape }}
+        </button>
+      {%- endif -%}
+    {%- endform -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "FW Contact",
+  "tag": "section",
+  "class": "fw-contact-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Contact"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Tell us how we can help — we usually reply within one business day."
+    },
+    {
+      "type": "text",
+      "id": "name_label",
+      "label": "Name label",
+      "default": "Name"
+    },
+    {
+      "type": "text",
+      "id": "email_label",
+      "label": "Email label",
+      "default": "Email"
+    },
+    {
+      "type": "text",
+      "id": "phone_label",
+      "label": "Phone label",
+      "default": "Phone"
+    },
+    {
+      "type": "text",
+      "id": "message_label",
+      "label": "Message label",
+      "default": "Comment"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Submit"
+    },
+    {
+      "type": "text",
+      "id": "success_message",
+      "label": "Success message",
+      "default": "Thanks — we’ll get back to you soon."
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "presets": [
+    {
+      "name": "FW Contact"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,369 @@
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign featured_media = current_variant.featured_media | default: product.featured_media
+  assign compare_at = current_variant.compare_at_price
+  assign on_sale = false
+  if compare_at > current_variant.price
+    assign on_sale = true
+  endif
+  assign featured_alt = featured_media.alt | default: product.title
+-%}
+
+<script src="{{ 'fw-product.js' | asset_url }}" defer></script>
+
+<section
+  class="fw-page fw-product-section color-{{ section.settings.color_scheme }}"
+  style="padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;"
+  data-fw-product
+>
+  <div class="fw-page__inner">
+    <div class="fw-product">
+      <div class="fw-product__gallery">
+        <div
+          class="fw-product__main-media"
+          data-fw-product-media
+          {% if settings.transition_to_main_product %}
+            data-view-transition-type="product-image-transition"
+          {% endif %}
+        >
+          {%- if featured_media != blank -%}
+            <img
+              src="{{ featured_media | image_url: width: 1600 }}"
+              srcset="{{ featured_media | image_url: width: 400 }} 400w, {{ featured_media | image_url: width: 800 }} 800w, {{ featured_media | image_url: width: 1200 }} 1200w, {{ featured_media | image_url: width: 1600 }} 1600w"
+              sizes="(min-width: 900px) 48vw, 100vw"
+              alt="{{ featured_alt | escape }}"
+              width="{{ featured_media.width }}"
+              height="{{ featured_media.height }}"
+              loading="eager"
+              data-fw-product-main-image
+              {% if settings.transition_to_main_product %}
+                transitionToProduct="true"
+              {% endif %}
+            >
+          {%- else -%}
+            {{ 'product-1' | placeholder_svg_tag }}
+          {%- endif -%}
+          {%- if section.settings.show_share_overlay -%}
+            {% render 'fw-product-share',
+              product: product,
+              variant: current_variant,
+              mode: 'overlay',
+              section_id: section.id
+            %}
+          {%- endif -%}
+        </div>
+
+        {%- if product.media.size > 1 -%}
+          <ul class="fw-product__thumbs" role="list" data-fw-product-thumbs>
+            {%- for media in product.media -%}
+              {%- assign thumb_alt = media.alt | default: product.title -%}
+              <li>
+                <button
+                  type="button"
+                  class="fw-product__thumb{% if media.id == featured_media.id %} is-active{% endif %}"
+                  data-fw-product-thumb
+                  data-media-id="{{ media.id }}"
+                  data-media-src="{{ media | image_url: width: 1600 }}"
+                  data-media-srcset="{{ media | image_url: width: 400 }} 400w, {{ media | image_url: width: 800 }} 800w, {{ media | image_url: width: 1200 }} 1200w, {{ media | image_url: width: 1600 }} 1600w"
+                  aria-label="View image {{ forloop.index }}"
+                  {% if media.id == featured_media.id %}aria-current="true"{% endif %}
+                >
+                  <img
+                    src="{{ media | image_url: width: 200 }}"
+                    alt="{{ thumb_alt | escape }}"
+                    width="80"
+                    height="80"
+                    loading="lazy"
+                  >
+                </button>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </div>
+
+      <div
+        class="fw-product__info"
+        {% if settings.transition_to_main_product %}
+          data-view-transition-type="product-details"
+        {% endif %}
+      >
+        <h1 class="fw-product__title">{{ product.title | escape }}</h1>
+
+        <div
+          class="fw-product__price{% if on_sale %} fw-product__price-sale{% endif %}"
+          data-fw-product-price
+        >
+          <span data-fw-product-price-current>{{ current_variant.price | money }}</span>
+          <s data-fw-product-price-compare{% unless on_sale %} hidden{% endunless %}>
+            {%- if on_sale -%}{{ compare_at | money }}{%- endif -%}
+          </s>
+        </div>
+
+        <p
+          class="fw-product__availability"
+          data-fw-product-availability
+          data-available="{% if current_variant.available %}true{% else %}false{% endif %}"
+        >
+          {%- if current_variant.available -%}
+            In stock
+          {%- else -%}
+            Sold out
+          {%- endif -%}
+        </p>
+
+        <form
+          id="fw-product-form"
+          class="fw-product__form"
+          method="post"
+          action="{{ routes.cart_add_url }}"
+          data-fw-product-form
+          enctype="multipart/form-data"
+          accept-charset="UTF-8"
+        >
+          <input type="hidden" name="form_type" value="product">
+          <input type="hidden" name="utf8" value="✓">
+
+          {% render 'fw-product-options', product: product, section_id: section.id %}
+
+          <input
+            type="hidden"
+            value="{{ current_variant.id }}"
+            data-fw-product-variant-id
+            {% if product.has_only_default_variant %}name="id"{% endif %}
+          >
+
+          <noscript>
+            {%- unless product.has_only_default_variant -%}
+              <div class="fw-product__option">
+                <label class="fw-product__option-label" for="fw-variant-noscript-{{ section.id }}">
+                  Variant
+                </label>
+                <select
+                  id="fw-variant-noscript-{{ section.id }}"
+                  name="id"
+                  class="fw-product__noscript-select"
+                >
+                  {%- for variant in product.variants -%}
+                    <option
+                      value="{{ variant.id }}"
+                      {% if variant.id == current_variant.id %}selected{% endif %}
+                      {% unless variant.available %}disabled{% endunless %}
+                    >
+                      {{ variant.title | escape }}
+                      {%- unless variant.available %} — Sold out{% endunless %}
+                    </option>
+                  {%- endfor -%}
+                </select>
+              </div>
+            {%- endunless -%}
+          </noscript>
+          <div class="fw-product__qty">
+            <label class="fw-product__option-label" for="fw-qty-{{ section.id }}">Quantity</label>
+            <input
+              id="fw-qty-{{ section.id }}"
+              type="number"
+              name="quantity"
+              value="1"
+              min="1"
+              inputmode="numeric"
+              data-fw-product-qty
+            >
+          </div>
+
+          <div class="fw-product__actions">
+            <button
+              type="button"
+              class="fw-btn fw-btn--block"
+              data-fw-add-to-cart
+              {% unless current_variant.available %}disabled{% endunless %}
+            >
+              {%- if current_variant.available -%}
+                Add to cart
+              {%- else -%}
+                Sold out
+              {%- endif -%}
+            </button>
+            <button
+              type="button"
+              class="fw-btn fw-btn--block fw-btn--buy"
+              data-fw-buy-now
+              {% unless current_variant.available %}disabled{% endunless %}
+            >
+              Buy now
+            </button>
+            <noscript>
+              <button type="submit" class="fw-btn fw-btn--block fw-btn--ghost">Add to cart</button>
+            </noscript>
+          </div>
+
+          {%- capture fw_product_support_html -%}
+            {%- if section.settings.show_product_support -%}
+              {% render 'fw-product-support', product: product, settings: section.settings %}
+            {%- endif -%}
+          {%- endcapture -%}
+          {%- assign fw_product_support_html = fw_product_support_html | strip -%}
+
+          {%- if fw_product_support_html != blank or section.settings.show_share_row -%}
+            <div class="fw-product__engagement">
+              {{ fw_product_support_html }}
+              {%- if section.settings.show_share_row -%}
+                {% render 'fw-product-share',
+                  product: product,
+                  variant: current_variant,
+                  mode: 'row',
+                  section_id: section.id
+                %}
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+        </form>
+
+        {%- if product.description != blank -%}
+          <div class="fw-product__description rte">
+            {{ product.description }}
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+
+  <script type="application/json" data-fw-product-json>
+    {{ product | json }}
+  </script>
+</section>
+
+{%- if section.settings.show_recommendations and product.collections.first != blank -%}
+  {{ 'fw-home.css' | asset_url | stylesheet_tag }}
+  <section
+    class="fw-home fw-product-recommendations color-{{ section.settings.color_scheme }}"
+    style="padding-block: 24px {{ section.settings.padding_bottom }}px;"
+  >
+    <div class="fw-section__inner">
+      {% render 'fw-section-header', heading: section.settings.recommendations_heading %}
+      {% render 'fw-product-discovery',
+        collection: product.collections.first,
+        products_to_show: section.settings.recommendations_count
+      %}
+    </div>
+  </section>
+{%- endif -%}
+{% comment %}
+  Recently viewed: product templates already call RecentlyViewed.addProduct
+  via snippets/scripts.liquid (localStorage key viewedProducts). Do not duplicate.
+  Checkout branding: Admin → Settings → Checkout → Branding (theme styles cart only).
+{% endcomment %}
+
+{% schema %}
+{
+  "name": "FW Product",
+  "tag": "section",
+  "class": "fw-product-main-section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_recommendations",
+      "label": "Show related products",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "recommendations_heading",
+      "label": "Related heading",
+      "default": "You may also like"
+    },
+    {
+      "type": "range",
+      "id": "recommendations_count",
+      "label": "Related products",
+      "min": 4,
+      "max": 12,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Product support"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_product_support",
+      "label": "Show customer support",
+      "default": true,
+      "info": "Requires a valid WhatsApp number"
+    },
+    {
+      "type": "text",
+      "id": "support_heading",
+      "label": "Support heading",
+      "default": "Customer support team",
+      "visible_if": "{{ section.settings.show_product_support }}"
+    },
+    {
+      "type": "text",
+      "id": "support_subheading",
+      "label": "Support subheading",
+      "default": "Need help? Chat with us",
+      "visible_if": "{{ section.settings.show_product_support }}"
+    },
+    {
+      "type": "text",
+      "id": "support_whatsapp_number",
+      "label": "WhatsApp number",
+      "default": "97466880336",
+      "info": "Include the country code, for example 97412345678",
+      "visible_if": "{{ section.settings.show_product_support }}"
+    },
+    {
+      "type": "text",
+      "id": "support_whatsapp_message",
+      "label": "WhatsApp message",
+      "info": "Product title is appended automatically",
+      "visible_if": "{{ section.settings.show_product_support }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_share_row",
+      "label": "Show share row",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_share_overlay",
+      "label": "Show share icon on image",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 64
+    }
+  ],
+  "presets": [
+    {
+      "name": "FW Product"
+    }
+  ]
+}
+{% endschema %}

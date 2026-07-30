@@ -1,0 +1,117 @@
+{{ 'fw-home.css' | asset_url | stylesheet_tag }}
+
+<section
+  class="fw-home fw-product-collection color-{{ section.settings.color_scheme }}"
+  style="padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;"
+>
+  <div class="fw-section__inner">
+    {% render 'fw-section-header',
+      heading: section.settings.heading,
+      subheading: section.settings.subheading,
+      cta_label: section.settings.cta_label,
+      cta_link: section.settings.cta_link
+    %}
+
+    {% render 'fw-product-discovery',
+      collection: section.settings.collection,
+      products_to_show: section.settings.products_to_show,
+      badge_label: section.settings.badge_label,
+      show_sale_badge: section.settings.show_bestseller_badge,
+      badge_variant: 'bestseller'
+    %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "FW Product Collection",
+  "tag": "section",
+  "class": "fw-product-collection-section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Collection"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "CTA label",
+      "default": "View all"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "CTA link"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_bestseller_badge",
+      "label": "Show bestseller badge",
+      "default": false,
+      "info": "Use for a Best Sellers rail"
+    },
+    {
+      "type": "text",
+      "id": "badge_label",
+      "label": "Badge label",
+      "default": "Bestseller"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "Products to show",
+      "min": 4,
+      "max": 20,
+      "step": 1,
+      "default": 12,
+      "info": "More than 10 products split into two independent rows."
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    }
+  ],
+  "presets": [
+    {
+      "name": "FW Product Collection"
+    }
+  ]
+}
+{% endschema %}

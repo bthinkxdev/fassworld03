@@ -1,0 +1,21 @@
+{
+  "sections": {
+    "main": {
+      "type": "fw-contact",
+      "settings": {
+        "heading": "Contact",
+        "subheading": "Tell us how we can help — we usually reply within one business day.",
+        "name_label": "Name",
+        "email_label": "Email",
+        "phone_label": "Phone",
+        "message_label": "Comment",
+        "button_label": "Submit",
+        "success_message": "Thanks — we’ll get back to you soon.",
+        "color_scheme": "scheme-1",
+        "padding_top": 24,
+        "padding_bottom": 64
+      }
+    }
+  },
+  "order": ["main"]
+}

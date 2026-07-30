@@ -1,0 +1,60 @@
+{%- doc -%}
+  Renders the PDP support CTA. Uses WhatsApp when configured and Contact otherwise.
+
+  @param {object} product - Product
+  @param {object} settings - Section settings
+{%- enddoc -%}
+
+{%- liquid
+  assign phone_raw = settings.support_whatsapp_number | strip
+  assign phone_number = phone_raw | remove: ' ' | remove: '-' | remove: '(' | remove: ')' | remove: '+'
+  assign phone_number = phone_number | remove: '.' | remove: '/' | remove: '_' | remove: '#' | remove: '*'
+
+  assign phone_valid = false
+  assign phone_numeric = phone_number | plus: 0 | append: ''
+  if phone_number != blank and phone_number.size >= 8 and phone_numeric == phone_number
+    assign phone_valid = true
+  endif
+
+  if phone_valid
+    assign support_message = settings.support_whatsapp_message | strip
+    if support_message == blank
+      assign support_message = 'Hello, I need help with'
+    endif
+    unless support_message contains product.title
+      assign support_message = support_message | append: ' ' | append: product.title
+    endunless
+    assign encoded_message = support_message | url_encode
+    assign support_url = 'https://wa.me/' | append: phone_number | append: '?text=' | append: encoded_message
+    assign support_class = 'fw-product-support fw-product-support--whatsapp'
+  else
+    assign contact_page = pages['contact']
+    assign support_url = contact_page.url | default: routes.root_url
+    assign support_class = 'fw-product-support fw-product-support--contact'
+  endif
+-%}
+
+  <a
+    class="{{ support_class }}"
+    href="{{ support_url }}"
+    {% if phone_valid %}target="_blank" rel="noopener noreferrer"{% endif %}
+    aria-label="{{ settings.support_heading | escape }}: {{ settings.support_subheading | escape }}"
+  >
+    <span class="fw-product-support__icon" aria-hidden="true">
+      <svg viewBox="0 0 20 20" focusable="false">
+        {%- if phone_valid -%}
+          {% render 'icon', icon: 'whatsapp' %}
+        {%- else -%}
+          <path d="M4.25 3.5h11.5A1.75 1.75 0 0 1 17.5 5.25v7.5a1.75 1.75 0 0 1-1.75 1.75H9l-4.5 3v-3h-.25a1.75 1.75 0 0 1-1.75-1.75v-7.5A1.75 1.75 0 0 1 4.25 3.5Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/>
+          <path d="M6 7h8M6 10.5h5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/>
+        {%- endif -%}
+      </svg>
+    </span>
+    <span class="fw-product-support__content">
+      <strong>{{ settings.support_heading | escape }}</strong>
+      <span>{{ settings.support_subheading | escape }}</span>
+    </span>
+    <svg class="fw-product-support__chevron" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+      <path d="m7.5 4.5 5 5.5-5 5.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/>
+    </svg>
+  </a>

@@ -1,0 +1,922 @@
+{% doc %}
+  @prompt
+    /* MOBILE HOTTEST PICKS SECTION */
+    @media screen and (max-width: 768px) {
+    
+    .custom-hot-picks {
+        padding: 20px 10px;
+        background: #fff;
+    }
+    
+    .custom-hot-picks .section-title {
+        text-align: center;
+        font-size: 34px;
+        font-weight: 800;
+        color: #111;
+        margin-bottom: 20px;
+        position: relative;
+    }
+    
+    .custom-hot-picks .section-title:before,
+    .custom-hot-picks .section-title:after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        width: 60px;
+        height: 2px;
+        background: #222;
+    }
+    
+    .custom-hot-picks .section-title:before {
+        left: 0;
+    }
+    
+    .custom-hot-picks .section-title:after {
+        right: 0;
+    }
+    
+    .custom-hot-picks .view-all {
+        display: block;
+        text-align: center;
+        color: #d60000;
+        font-size: 20px;
+        margin-bottom: 25px;
+        text-decoration: underline;
+    }
+    
+    .hot-slider {
+        display: flex;
+        overflow-x: auto;
+        gap: 14px;
+        scroll-snap-type: x mandatory;
+        padding-bottom: 10px;
+    }
+    
+    .hot-slider::-webkit-scrollbar {
+        display: none;
+    }
+    
+    .hot-card {
+        min-width: 180px;
+        background: #fff;
+        border: 2px solid #efefef;
+        border-radius: 24px;
+        padding: 15px;
+        scroll-snap-align: start;
+        position: relative;
+    }
+    
+    .hot-card img {
+        width: 100%;
+        height: 180px;
+        object-fit: contain;
+    }
+    
+    .hot-card .cart-btn {
+        width: 100%;
+        border: 2px solid #001b5e;
+        border-radius: 40px;
+        background: white;
+        color: #001b5e;
+        font-size: 18px;
+        font-weight: 700;
+        padding: 12px;
+        margin-top: 10px;
+    }
+    
+    .hot-card .product-title {
+        font-size: 18px;
+        color: #111;
+        margin-top: 15px;
+        line-height: 1.3;
+    }
+    
+    .hot-card .price {
+        font-size: 22px;
+        font-weight: 800;
+        margin-top: 10px;
+    }
+    
+    }, <section class="custom-hot-picks">
+    
+        <h2 class="section-title">Summer’s Hottest Picks</h2>
+    
+        <a href="/collections/all" class="view-all">View All</a>
+    
+        <div class="hot-slider">
+    
+            {% for product in collections['frontpage'].products limit:10 %}
+    
+            <div class="hot-card">
+    
+                <img src="{{ product.featured_image | image_url }}" alt="{{ product.title }}">
+    
+                <button class="cart-btn">
+                    Add To Cart
+                </button>
+    
+                <div class="product-title">
+                    {{ product.title | truncate: 28 }}
+                </div>
+    
+                <div class="price">
+                    {{ product.price | money }}
+                </div>
+    
+            </div>
+    
+            {% endfor %}
+    
+        </div>
+    
+    </section>, this is only one card showing i want 2 card, slide this is grid
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-hot-picks-{{ ai_gen_id }} {
+    display: block;
+    padding: {{ block.settings.section_padding_mobile }}px {{ block.settings.section_padding_horizontal }}px;
+    background: {{ block.settings.background_color }};
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+  }
+
+  .ai-hot-picks-title-{{ ai_gen_id }} {
+    text-align: center;
+    font-size: {{ block.settings.title_size_mobile }}px;
+    font-weight: {{ block.settings.title_weight }};
+    color: {{ block.settings.title_color }};
+    margin-bottom: {{ block.settings.title_margin_bottom }}px;
+    position: relative;
+  }
+
+  {% if block.settings.show_title_lines %}
+    .ai-hot-picks-title-{{ ai_gen_id }}:before,
+    .ai-hot-picks-title-{{ ai_gen_id }}:after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: {{ block.settings.title_line_width }}px;
+      height: {{ block.settings.title_line_height }}px;
+      background: {{ block.settings.title_line_color }};
+    }
+
+    .ai-hot-picks-title-{{ ai_gen_id }}:before {
+      left: 0;
+    }
+
+    .ai-hot-picks-title-{{ ai_gen_id }}:after {
+      right: 0;
+    }
+  {% endif %}
+
+  .ai-hot-picks-view-all-{{ ai_gen_id }} {
+    display: block;
+    text-align: center;
+    color: {{ block.settings.view_all_color }};
+    font-size: {{ block.settings.view_all_size }}px;
+    margin-bottom: {{ block.settings.view_all_margin_bottom }}px;
+    text-decoration: {{ block.settings.view_all_underline }};
+  }
+
+  .ai-hot-picks-view-all-{{ ai_gen_id }}:hover {
+    opacity: 0.8;
+  }
+
+  .ai-hot-picks-slider-{{ ai_gen_id }} {
+    display: flex;
+    overflow-x: auto;
+    gap: {{ block.settings.card_gap }}px;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 10px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .ai-hot-picks-slider-{{ ai_gen_id }}::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ai-hot-picks-slider-{{ ai_gen_id }} {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .ai-hot-picks-card-{{ ai_gen_id }} {
+    min-width: {{ block.settings.card_min_width }}px;
+    background: {{ block.settings.card_background }};
+    border: {{ block.settings.card_border_width }}px solid {{ block.settings.card_border_color }};
+    border-radius: {{ block.settings.card_border_radius }}px;
+    padding: {{ block.settings.card_padding }}px;
+    position: relative;
+    scroll-snap-align: start;
+    flex-shrink: 0;
+  }
+
+  .ai-hot-picks-card-image-{{ ai_gen_id }} {
+    width: 100%;
+    height: {{ block.settings.image_height }}px;
+    object-fit: contain;
+    display: block;
+  }
+
+  .ai-hot-picks-cart-btn-{{ ai_gen_id }} {
+    width: 100%;
+    border: {{ block.settings.button_border_width }}px solid {{ block.settings.button_border_color }};
+    border-radius: {{ block.settings.button_border_radius }}px;
+    background: {{ block.settings.button_background }};
+    color: {{ block.settings.button_text_color }};
+    font-size: {{ block.settings.button_font_size }}px;
+    font-weight: {{ block.settings.button_font_weight }};
+    padding: {{ block.settings.button_padding }}px;
+    margin-top: {{ block.settings.button_margin_top }}px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .ai-hot-picks-cart-btn-{{ ai_gen_id }}:hover {
+    background: {{ block.settings.button_hover_background }};
+    color: {{ block.settings.button_hover_text_color }};
+    border-color: {{ block.settings.button_hover_border_color }};
+  }
+
+  .ai-hot-picks-card-title-{{ ai_gen_id }} {
+    font-size: {{ block.settings.product_title_size }}px;
+    color: {{ block.settings.product_title_color }};
+    margin-top: {{ block.settings.product_title_margin_top }}px;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .ai-hot-picks-card-price-{{ ai_gen_id }} {
+    font-size: {{ block.settings.price_size }}px;
+    font-weight: {{ block.settings.price_weight }};
+    margin-top: {{ block.settings.price_margin_top }}px;
+    color: {{ block.settings.price_color }};
+  }
+
+  @media screen and (min-width: 769px) {
+    .ai-hot-picks-{{ ai_gen_id }} {
+      padding: {{ block.settings.section_padding_desktop }}px {{ block.settings.section_padding_horizontal }}px;
+    }
+
+    .ai-hot-picks-title-{{ ai_gen_id }} {
+      font-size: {{ block.settings.title_size_desktop }}px;
+    }
+
+    .ai-hot-picks-slider-{{ ai_gen_id }} {
+      display: grid;
+      grid-template-columns: repeat({{ block.settings.columns_desktop }}, 1fr);
+      gap: {{ block.settings.card_gap_desktop }}px;
+      overflow-x: visible;
+      scroll-snap-type: none;
+    }
+
+    .ai-hot-picks-card-{{ ai_gen_id }} {
+      min-width: auto;
+    }
+  }
+{% endstyle %}
+
+<hot-picks-{{ ai_gen_id }} class="ai-hot-picks-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  {% if block.settings.section_title != blank %}
+    <h2 class="ai-hot-picks-title-{{ ai_gen_id }}">{{ block.settings.section_title }}</h2>
+  {% endif %}
+
+  {% if block.settings.view_all_link != blank %}
+    <a href="{{ block.settings.view_all_link }}" class="ai-hot-picks-view-all-{{ ai_gen_id }}">
+      {{ block.settings.view_all_text }}
+    </a>
+  {% endif %}
+
+  <div class="ai-hot-picks-slider-{{ ai_gen_id }}">
+    {% if block.settings.collection != blank %}
+      {% for product in block.settings.collection.products limit: block.settings.product_limit %}
+        <div class="ai-hot-picks-card-{{ ai_gen_id }}">
+          {% if product.featured_image %}
+            <img
+              src="{{ product.featured_image | image_url: width: 400 }}"
+              alt="{{ product.featured_image.alt | escape }}"
+              class="ai-hot-picks-card-image-{{ ai_gen_id }}"
+              loading="lazy"
+              width="400"
+              height="{{ block.settings.image_height }}"
+            >
+          {% else %}
+            <div style="width: 100%; height: {{ block.settings.image_height }}px; background: #f4f4f4; display: flex; align-items: center; justify-content: center;">
+              {{ 'product-1' | placeholder_svg_tag }}
+            </div>
+          {% endif %}
+
+          <button
+            class="ai-hot-picks-cart-btn-{{ ai_gen_id }}"
+            data-product-id="{{ product.id }}"
+            data-variant-id="{{ product.selected_or_first_available_variant.id }}"
+          >
+            {{ block.settings.button_text }}
+          </button>
+
+          <div class="ai-hot-picks-card-title-{{ ai_gen_id }}">
+            {{ product.title | truncate: block.settings.title_truncate_length }}
+          </div>
+
+          <div class="ai-hot-picks-card-price-{{ ai_gen_id }}">
+            {{ product.price | money }}
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      {% for i in (1..6) %}
+        <div class="ai-hot-picks-card-{{ ai_gen_id }}">
+          <div style="width: 100%; height: {{ block.settings.image_height }}px; background: #f4f4f4; display: flex; align-items: center; justify-content: center;">
+            {{ 'product-1' | placeholder_svg_tag }}
+          </div>
+
+          <button class="ai-hot-picks-cart-btn-{{ ai_gen_id }}">
+            {{ block.settings.button_text }}
+          </button>
+
+          <div class="ai-hot-picks-card-title-{{ ai_gen_id }}">
+            Sample Product Title {{ i }}
+          </div>
+
+          <div class="ai-hot-picks-card-price-{{ ai_gen_id }}">
+            {{ 9999 | money }}
+          </div>
+        </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+</hot-picks-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class HotPicks{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+      }
+
+      connectedCallback() {
+        this.buttons = this.querySelectorAll('.ai-hot-picks-cart-btn-{{ ai_gen_id }}');
+        this.setupEventListeners();
+      }
+
+      setupEventListeners() {
+        this.buttons.forEach((button) => {
+          button.addEventListener('click', (event) => {
+            const variantId = event.target.dataset.variantId;
+            if (!variantId) return;
+
+            const formData = {
+              items: [{
+                id: variantId,
+                quantity: 1
+              }]
+            };
+
+            fetch('/cart/add.js', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify(formData)
+            })
+            .then(response => response.json())
+            .then(data => {
+              window.dispatchEvent(new Event('cart:refresh'));
+              
+              const originalText = button.textContent;
+              button.textContent = '✓ Added';
+              button.style.opacity = '0.7';
+              
+              setTimeout(() => {
+                button.textContent = originalText;
+                button.style.opacity = '1';
+              }, 2000);
+            })
+            .catch((error) => {
+              console.error('Error:', error);
+            });
+          });
+        });
+      }
+    }
+
+    customElements.define('hot-picks-{{ ai_gen_id }}', HotPicks{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Hottest picks",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "section_title",
+      "label": "Section title",
+      "default": "Summer's Hottest Picks"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "view_all_text",
+      "label": "View all text",
+      "default": "View All"
+    },
+    {
+      "type": "url",
+      "id": "view_all_link",
+      "label": "View all link"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "range",
+      "id": "product_limit",
+      "label": "Products to show",
+      "min": 4,
+      "max": 20,
+      "step": 2,
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "title_truncate_length",
+      "label": "Title character limit",
+      "min": 20,
+      "max": 60,
+      "step": 4,
+      "default": 28
+    },
+    {
+      "type": "inline_richtext",
+      "id": "button_text",
+      "label": "Button text",
+      "default": "Add To Cart"
+    },
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Desktop width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "Desktop columns",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "card_min_width",
+      "label": "Mobile card width",
+      "min": 140,
+      "max": 220,
+      "step": 10,
+      "unit": "px",
+      "default": 180
+    },
+    {
+      "type": "header",
+      "content": "Section style"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "section_padding_mobile",
+      "label": "Mobile padding",
+      "min": 0,
+      "max": 50,
+      "step": 5,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "section_padding_desktop",
+      "label": "Desktop padding",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "section_padding_horizontal",
+      "label": "Horizontal padding",
+      "min": 0,
+      "max": 50,
+      "step": 5,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "header",
+      "content": "Title style"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Color",
+      "default": "#111111"
+    },
+    {
+      "type": "range",
+      "id": "title_size_mobile",
+      "label": "Mobile size",
+      "min": 16,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 34
+    },
+    {
+      "type": "range",
+      "id": "title_size_desktop",
+      "label": "Desktop size",
+      "min": 24,
+      "max": 72,
+      "step": 2,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "title_weight",
+      "label": "Font weight",
+      "min": 400,
+      "max": 900,
+      "step": 100,
+      "default": 800
+    },
+    {
+      "type": "range",
+      "id": "title_margin_bottom",
+      "label": "Margin bottom",
+      "min": 10,
+      "max": 50,
+      "step": 5,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "checkbox",
+      "id": "show_title_lines",
+      "label": "Show decorative lines",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "title_line_color",
+      "label": "Line color",
+      "default": "#222222"
+    },
+    {
+      "type": "range",
+      "id": "title_line_width",
+      "label": "Line width",
+      "min": 20,
+      "max": 100,
+      "step": 10,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "title_line_height",
+      "label": "Line thickness",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "unit": "px",
+      "default": 2
+    },
+    {
+      "type": "header",
+      "content": "View all link"
+    },
+    {
+      "type": "color",
+      "id": "view_all_color",
+      "label": "Color",
+      "default": "#d60000"
+    },
+    {
+      "type": "range",
+      "id": "view_all_size",
+      "label": "Font size",
+      "min": 12,
+      "max": 28,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "select",
+      "id": "view_all_underline",
+      "label": "Text decoration",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "underline",
+          "label": "Underline"
+        }
+      ],
+      "default": "underline"
+    },
+    {
+      "type": "range",
+      "id": "view_all_margin_bottom",
+      "label": "Margin bottom",
+      "min": 10,
+      "max": 50,
+      "step": 5,
+      "unit": "px",
+      "default": 25
+    },
+    {
+      "type": "header",
+      "content": "Product cards"
+    },
+    {
+      "type": "color",
+      "id": "card_background",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "card_border_color",
+      "label": "Border color",
+      "default": "#efefef"
+    },
+    {
+      "type": "range",
+      "id": "card_border_width",
+      "label": "Border width",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "card_border_radius",
+      "label": "Border radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "card_padding",
+      "label": "Padding",
+      "min": 5,
+      "max": 30,
+      "step": 5,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "card_gap",
+      "label": "Mobile gap",
+      "min": 8,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "card_gap_desktop",
+      "label": "Desktop gap",
+      "min": 10,
+      "max": 40,
+      "step": 5,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Product image"
+    },
+    {
+      "type": "range",
+      "id": "image_height",
+      "label": "Height",
+      "min": 120,
+      "max": 300,
+      "step": 10,
+      "unit": "px",
+      "default": 180
+    },
+    {
+      "type": "header",
+      "content": "Product title"
+    },
+    {
+      "type": "color",
+      "id": "product_title_color",
+      "label": "Color",
+      "default": "#111111"
+    },
+    {
+      "type": "range",
+      "id": "product_title_size",
+      "label": "Font size",
+      "min": 12,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "product_title_margin_top",
+      "label": "Margin top",
+      "min": 5,
+      "max": 25,
+      "step": 5,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "header",
+      "content": "Price"
+    },
+    {
+      "type": "color",
+      "id": "price_color",
+      "label": "Color",
+      "default": "#111111"
+    },
+    {
+      "type": "range",
+      "id": "price_size",
+      "label": "Font size",
+      "min": 14,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 22
+    },
+    {
+      "type": "range",
+      "id": "price_weight",
+      "label": "Font weight",
+      "min": 400,
+      "max": 900,
+      "step": 100,
+      "default": 800
+    },
+    {
+      "type": "range",
+      "id": "price_margin_top",
+      "label": "Margin top",
+      "min": 5,
+      "max": 20,
+      "step": 5,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "header",
+      "content": "Button"
+    },
+    {
+      "type": "color",
+      "id": "button_background",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Text color",
+      "default": "#001b5e"
+    },
+    {
+      "type": "color",
+      "id": "button_border_color",
+      "label": "Border color",
+      "default": "#001b5e"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_background",
+      "label": "Hover background",
+      "default": "#001b5e"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_text_color",
+      "label": "Hover text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_border_color",
+      "label": "Hover border color",
+      "default": "#001b5e"
+    },
+    {
+      "type": "range",
+      "id": "button_border_width",
+      "label": "Border width",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "button_border_radius",
+      "label": "Border radius",
+      "min": 0,
+      "max": 50,
+      "step": 5,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "button_font_size",
+      "label": "Font size",
+      "min": 12,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "button_font_weight",
+      "label": "Font weight",
+      "min": 400,
+      "max": 900,
+      "step": 100,
+      "default": 700
+    },
+    {
+      "type": "range",
+      "id": "button_padding",
+      "label": "Padding",
+      "min": 8,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "button_margin_top",
+      "label": "Margin top",
+      "min": 5,
+      "max": 20,
+      "step": 5,
+      "unit": "px",
+      "default": 10
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hottest picks"
+    }
+  ]
+}
+{% endschema %}

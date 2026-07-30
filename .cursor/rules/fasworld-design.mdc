@@ -1,0 +1,61 @@
+---
+description: FASWORLD 3.0 design language — premium toy retail (Apple / LEGO / modern luxury)
+alwaysApply: true
+---
+
+# FASWORLD Design Language
+
+## References
+
+| Brand | Take |
+|-------|------|
+| Disney | Emotional warmth, memorable accent moments |
+| LEGO | Clear pastel color cues, joyful merchandising |
+| Apple | Restraint in layout, soft motion, premium polish |
+
+## Principles
+
+Premium · Minimal · Soft & Playful · Trustworthy · Sales Focused · Mobile First · Fast & Clean
+
+## Typography
+
+- **Primary:** Manrope (`manrope_*`) — headings 700, body 400–500
+- **Fallback:** Poppins (`poppins_*`)
+- Large spacing; no condensed or bubbly fonts
+
+## Color — locked palette only
+
+Use **only** these tokens (plus white for product cards / raised chrome):
+
+| Token | Hex | Role |
+|-------|-----|------|
+| `--fw-bg` | `#FFFFFF` | Base / hero / primary sections (≈80%) |
+| `--fw-bg-soft` | `#FAFAF8` | Alternating sections, announcement, footer (≈10%) |
+| `--fw-primary` | `#5B8DEF` | CTAs, active states (≈5%) |
+| `--fw-primary-hover` | `#3E6FD9` | CTA hover / Buy now |
+| `--fw-accent-yellow` | `#FFE58A` | Ratings, offer highlights (rare) |
+| `--fw-accent-coral` | `#FFB8A6` | Sale badges (rare) |
+| `--fw-accent-mint` | `#BFE7D1` | Bestseller / in-stock (rare) |
+| `--fw-text` | `#1F2937` | Body / headings |
+| `--fw-text-muted` | `#6B7280` | Secondary copy |
+| `--fw-border` | `#EAEAEA` | Thin borders |
+
+**Rules**
+- White dominates the experience; soft `#FAFAF8` creates rhythm — not candy section fills.
+- Homepage sections alternate `scheme-1` (white) ↔ `scheme-2` (soft).
+- CTAs: primary blue fill + white text (`--fw-primary-on`).
+- Sale badges → coral · Bestseller → mint · Ratings → yellow · Stock → mint.
+
+## Shape & motion
+
+- Cards: 24px (`--fw-radius-card`)
+- Buttons: 14px (`--fw-radius-btn`)
+- Soft shadow only: `--fw-shadow-card` (`0 10px 30px rgba(0,0,0,.04)`)
+- Hover ≤ scale `1.02` / light lift; motion ≤300ms; respect `prefers-reduced-motion`
+- Avoid heavy gradients, dark backgrounds, glassmorphism, bounce, large parallax
+
+## Composition
+
+- One job per section; mobile-first; touch targets ≥44px
+- Prefer `fw-*` only; no `ai_gen_block_*`; no Horizon global overrides
+- Polish under `.fw-*` / `--fw-*` — single source of truth: `assets/fw-design-tokens.css`

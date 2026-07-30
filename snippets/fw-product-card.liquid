@@ -1,0 +1,102 @@
+{%- doc -%}
+  Premium product card for discovery rows.
+  @param {object} product
+  @param {string} [badge_label]
+  @param {boolean} [show_sale_badge]
+  @param {boolean} [sale_emphasis]
+  @param {string} [badge_variant] - sale | bestseller (default: sale)
+{%- enddoc -%}
+
+{%- liquid
+  assign onboarding = false
+  if product == blank or product.id == blank
+    assign onboarding = true
+  endif
+  assign variant = product.selected_or_first_available_variant
+  assign image = variant.featured_image | default: product.featured_media.preview_image | default: product.featured_image
+  assign emphasize = sale_emphasis | default: false
+  assign badge_style = badge_variant | default: 'sale'
+  assign show_badge = false
+  assign discount_percent = 0
+  assign card_url = variant.url | default: product.url
+
+  if show_sale_badge and badge_label != blank
+    if onboarding or variant.compare_at_price > variant.price or badge_style == 'bestseller'
+      assign show_badge = true
+    endif
+  endif
+
+  if emphasize and onboarding == false and variant.compare_at_price > variant.price and variant.compare_at_price > 0
+    assign discount_percent = variant.compare_at_price | minus: variant.price | times: 100.0 | divided_by: variant.compare_at_price | round
+  endif
+-%}
+
+<article
+  class="fw-product-card{% if emphasize %} fw-product-card--sale{% endif %}{% if show_badge and badge_style == 'bestseller' %} fw-product-card--bestseller{% endif %}"
+>
+  {%- if onboarding -%}
+    <div class="fw-product-card__link">
+  {%- else -%}
+    <a class="fw-product-card__link" href="{{ card_url }}">
+  {%- endif -%}
+    <div
+      class="fw-product-card__media"
+      {% if onboarding == false and settings.transition_to_main_product %}
+        data-view-transition-to-main-product
+      {% endif %}
+    >
+      {%- if show_badge -%}
+        <span class="fw-product-card__badge fw-product-card__badge--{{ badge_style }}">{{ badge_label | escape }}</span>
+      {%- endif -%}
+      {%- if discount_percent > 0 -%}
+        <span class="fw-product-card__discount">-{{ discount_percent }}%</span>
+      {%- endif -%}
+
+      {%- if image != blank -%}
+        {{
+          image
+          | image_url: width: 800
+          | image_tag:
+            loading: 'lazy',
+            widths: '200, 300, 400, 600, 800',
+            sizes: '(max-width: 749px) 55vw, 22vw',
+            alt: product.title,
+            transitionToProduct: settings.transition_to_main_product
+        }}
+      {%- else -%}
+        {{ 'product-1' | placeholder_svg_tag: 'fw-product-card__placeholder' }}
+      {%- endif -%}
+    </div>
+
+    <div class="fw-product-card__meta">
+      <h3 class="fw-product-card__title">
+        {%- if onboarding -%}
+          Product title
+        {%- else -%}
+          {{ product.title | escape }}
+        {%- endif -%}
+      </h3>
+      <div class="fw-product-card__price">
+        {%- if onboarding -%}
+          {%- if emphasize -%}
+            <span class="fw-product-card__price-sale">{{ 1499 | money }}</span>
+            <s class="fw-product-card__price-compare">{{ 1999 | money }}</s>
+          {%- else -%}
+            <span>{{ 1999 | money }}</span>
+          {%- endif -%}
+        {%- else -%}
+          {%- if variant.compare_at_price > variant.price -%}
+            <span class="fw-product-card__price-sale">{{ variant.price | money }}</span>
+            <s class="fw-product-card__price-compare">{{ variant.compare_at_price | money }}</s>
+          {%- else -%}
+            <span>{{ variant.price | money }}</span>
+          {%- endif -%}
+        {%- endif -%}
+      </div>
+    </div>
+  {%- if onboarding -%}
+    </div>
+  {%- else -%}
+    </a>
+  {%- endif -%}
+</article>

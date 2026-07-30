@@ -1,0 +1,8 @@
+shopify theme push \
+    --store fasworld-7360.myshopify.com \
+    --theme 150410231944
+
+
+shopify theme publish \
+    --store fasworld-7360.myshopify.com \
+    --theme 150410231944

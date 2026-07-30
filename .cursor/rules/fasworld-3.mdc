@@ -1,0 +1,37 @@
+---
+description: FASWORLD 3.0 — Horizon framework + fw-* extension layer architecture
+alwaysApply: true
+---
+
+# FASWORLD 3.0
+
+## Architecture
+
+- **Shopify Horizon** is the framework.
+- **FASWORLD** is the extension layer.
+- All custom files use the `fw-*` namespace.
+- Never modify Horizon unless absolutely necessary.
+
+## Preferred paths
+
+```
+layout/
+templates/
+sections/fw-*
+snippets/fw-*
+blocks/_fw-*
+assets/fw-*
+```
+
+## Requirements
+
+- Mobile first; iOS-level polish; premium ecommerce UX.
+- Accessibility compliant.
+- No duplicate Liquid, CSS, or JS.
+- No dead assets.
+- Shopify best practices.
+- Preserve Theme Editor compatibility.
+
+## When building
+
+Prefer existing `fw-*` sections/snippets/blocks/assets. One component = one responsibility. Remove obsolete custom code when replacing behavior.

@@ -1,0 +1,119 @@
+/**
+ * FASWORLD base polish
+ * Prefer `.fw-*` scoping. The view-transition rule below is an intentional
+ * document-level coordination with Horizon VT when page transitions are off.
+ */
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/*
+  Horizon assigns view-transition-name: root-custom during product and page
+  transitions, which freezes the previous document (homepage product rails)
+  as a full-page snapshot — read as a collection flash before PDP paint.
+
+  With page transitions disabled, keep the root out of the transition so only
+  explicitly named FW product media/details participate.
+*/
+@media (prefers-reduced-motion: no-preference) {
+  html:has(main[data-page-transition-enabled='false']):active-view-transition-type(page-navigation),
+  html:has(main[data-page-transition-enabled='false']):active-view-transition-type(product-image-transition) {
+    view-transition-name: none;
+  }
+}
+
+.fw-section,
+.fw-block,
+[class*='fw-'] {
+  --fw-local-gap: var(--fw-space-5);
+}
+
+.fw-section {
+  position: relative;
+}
+
+.fw-section__inner {
+  width: 100%;
+  max-width: var(--narrow-page-width, 90rem);
+  margin-inline: auto;
+  padding-inline: var(--page-margin, 1rem);
+}
+
+.fw-section__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fw-space-2);
+  margin-block-end: var(--fw-space-6);
+}
+
+.fw-section__title {
+  margin: 0;
+  font-family: var(--fw-font-heading);
+  color: var(--fw-text-heading);
+  letter-spacing: -0.01em;
+}
+
+.fw-section__text {
+  margin: 0;
+  max-width: 36rem;
+  color: var(--fw-text-muted);
+}
+
+.fw-media {
+  display: block;
+  width: 100%;
+  border-radius: var(--fw-radius-product);
+  overflow: hidden;
+}
+
+.fw-media img,
+.fw-media video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fw-cta-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fw-space-3);
+  margin-block-start: var(--fw-space-5);
+}
+
+.fw-fade-in {
+  animation: fw-fade-in var(--fw-duration) var(--fw-ease) both;
+}
+
+@keyframes fw-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fw-fade-in {
+    animation: none;
+  }
+}
+
+.fw-focusable:focus-visible,
+.fw-section a:focus-visible,
+.fw-section button:focus-visible {
+  outline: none;
+  box-shadow: var(--fw-focus-ring);
+}

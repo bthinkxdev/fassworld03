@@ -1,0 +1,83 @@
+{%- doc -%}
+  Renders visual chrome for one product option value.
+  Image mode: variant media → matching variant media → connected product media → swatch image → swatch color → text.
+  Text mode: option value label pill.
+
+  @param {object} value - ProductOptionValue
+  @param {object} product - Product
+  @param {object} option - Product option (needs .position)
+  @param {string} mode - 'image' or 'text'
+{%- enddoc -%}
+
+{%- liquid
+  assign visual_mode = mode | default: 'text'
+  assign value_name = value.name
+-%}
+
+{%- if visual_mode == 'text' -%}
+  <span class="fw-product__option-pill">{{ value_name | escape }}</span>
+{%- else -%}
+  {%- liquid
+    assign option_key = 'option' | append: option.position
+    assign featured_media = value.variant.featured_media
+
+    if featured_media == blank
+      for variant in product.variants
+        if variant.available and variant[option_key] == value_name and variant.featured_media != blank
+          assign featured_media = variant.featured_media
+          break
+        endif
+      endfor
+    endif
+
+    if featured_media == blank
+      for variant in product.variants
+        if variant[option_key] == value_name and variant.featured_media != blank
+          assign featured_media = variant.featured_media
+          break
+        endif
+      endfor
+    endif
+
+    if featured_media == blank and value.product_url != blank
+      assign featured_media = value.variant.product.featured_media
+    endif
+
+    assign swatch_image = value.swatch.image
+    assign swatch_color = value.swatch.color
+  -%}
+
+  <span class="fw-product__option-swatch" aria-hidden="true">
+    {%- if featured_media != blank -%}
+      <img
+        class="fw-product__option-swatch-media"
+        src="{{ featured_media | image_url: width: 160 }}"
+        srcset="{{ featured_media | image_url: width: 80 }} 1x, {{ featured_media | image_url: width: 160 }} 2x"
+        alt=""
+        width="48"
+        height="48"
+        loading="lazy"
+      >
+    {%- elsif swatch_image != blank -%}
+      <img
+        class="fw-product__option-swatch-media"
+        src="{{ swatch_image | image_url: width: 160 }}"
+        srcset="{{ swatch_image | image_url: width: 80 }} 1x, {{ swatch_image | image_url: width: 160 }} 2x"
+        alt=""
+        width="48"
+        height="48"
+        loading="lazy"
+        {% if swatch_image.presentation.focal_point != blank %}
+          style="object-position: {{ swatch_image.presentation.focal_point }};"
+        {% endif %}
+      >
+    {%- elsif swatch_color != blank -%}
+      <span
+        class="fw-product__option-swatch-color"
+        style="background-color: rgb({{ swatch_color.rgb }});"
+      ></span>
+    {%- else -%}
+      <span class="fw-product__option-swatch-fallback">{{ value_name | escape | truncate: 3, '' }}</span>
+    {%- endif -%}
+  </span>
+{%- endif -%}

@@ -1,0 +1,117 @@
+{{ 'fw-announcement.css' | asset_url | stylesheet_tag }}
+
+{%- if section.blocks.size > 0 -%}
+  <aside
+    class="fw-announcement color-{{ section.settings.color_scheme }}"
+    data-fw-announcement
+    style="
+      --fw-announcement-speed: {{ section.settings.speed | default: 5 }}s;
+    "
+  >
+    <div class="fw-announcement__inner" data-fw-announcement-track>
+      {%- for block in section.blocks -%}
+        {%- if block.settings.text != blank -%}
+          <p class="fw-announcement__item" {{ block.shopify_attributes }}>
+            {%- liquid
+              assign announce_text = block.settings.text
+              assign announce_highlight = block.settings.highlight
+            -%}
+            {%- if block.settings.link != blank -%}
+              <a href="{{ block.settings.link }}">
+                {%- if announce_highlight != blank and announce_text contains announce_highlight -%}
+                  {{ announce_text | split: announce_highlight | first | escape -}}
+                  <span class="fw-announcement__highlight">{{ announce_highlight | escape }}</span>
+                  {{- announce_text | split: announce_highlight | last | escape }}
+                {%- else -%}
+                  {{ announce_text | escape }}
+                {%- endif -%}
+              </a>
+            {%- elsif announce_highlight != blank and announce_text contains announce_highlight -%}
+              {{ announce_text | split: announce_highlight | first | escape -}}
+              <span class="fw-announcement__highlight">{{ announce_highlight | escape }}</span>
+              {{- announce_text | split: announce_highlight | last | escape }}
+            {%- else -%}
+              {{ announce_text | escape }}
+            {%- endif -%}
+          </p>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </aside>
+  {%- if section.blocks.size > 1 -%}
+    <script src="{{ 'fw-announcement.js' | asset_url }}" defer></script>
+  {%- endif -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "FW Announcement",
+  "tag": "section",
+  "class": "fw-announcement-section",
+  "enabled_on": {
+    "groups": ["header"]
+  },
+  "settings": [
+    {
+      "type": "range",
+      "id": "speed",
+      "label": "Rotate every",
+      "min": 3,
+      "max": 12,
+      "step": 1,
+      "unit": "s",
+      "default": 5
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "announcement",
+      "name": "Announcement",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Free delivery across Qatar on orders over QAR 200"
+        },
+        {
+          "type": "text",
+          "id": "highlight",
+          "label": "Highlight phrase",
+          "info": "Optional phrase inside the text, shown with yellow accent"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "FW Announcement",
+      "blocks": [
+        {
+          "type": "announcement",
+          "settings": {
+            "text": "Free delivery across Qatar on orders over QAR 200"
+          }
+        },
+        {
+          "type": "announcement",
+          "settings": {
+            "text": "New arrivals every week"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

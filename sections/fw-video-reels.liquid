@@ -1,0 +1,140 @@
+{{ 'fw-home.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign widget_type = section.settings.widget_type | default: 'reels'
+  assign widget_name = section.settings.widget_name | strip
+  assign has_app_blocks = false
+  for block in section.blocks
+    if block.type == '@app'
+      assign has_app_blocks = true
+      break
+    endif
+  endfor
+-%}
+
+<section
+  class="fw-home fw-video-reels color-{{ section.settings.color_scheme }}"
+  style="padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;"
+  data-fw-video-reels
+>
+  <div class="fw-section__inner">
+    {% render 'fw-section-header',
+      heading: section.settings.heading,
+      subheading: section.settings.subheading
+    %}
+
+    <div class="fw-video-reels__mount">
+      {%- if has_app_blocks -%}
+        {%- content_for 'blocks' -%}
+      {%- else -%}
+        {%- comment -%}
+          Official Vizup mount (App Embed hydrates .wizup-app).
+          See https://vizupcommerce.com/docs/setup-with-custom-liquid-sections/
+        {%- endcomment -%}
+        <div
+          class="wizup-app sg-floatingpop"
+          data-myshopifydomain="{{ shop.permanent_domain }}"
+          data-widgettype="{{ widget_type | escape }}"
+          data-templatename="{{ template.name }}"
+          {% if widget_name != blank %}
+            data-widgetname="{{ widget_name | escape }}"
+          {% endif %}
+          {% if product != blank %}
+            data-productid="{{ product.id }}"
+          {% endif %}
+          {% if collection != blank %}
+            data-collectionid="{{ collection.id }}"
+          {% endif %}
+        ></div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "FW Video Reels",
+  "tag": "section",
+  "class": "fw-video-reels-section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Watch & shop"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading"
+    },
+    {
+      "type": "header",
+      "content": "Vizup"
+    },
+    {
+      "type": "paragraph",
+      "content": "Requires Theme settings → App embeds → Vizup Embed enabled, and a published Vizup widget. Prefer adding a Vizup app block inside this section, or use the built-in mount below."
+    },
+    {
+      "type": "select",
+      "id": "widget_type",
+      "label": "Widget type (mount)",
+      "options": [
+        { "value": "reels", "label": "Slider / Reels carousel" },
+        { "value": "stories_type", "label": "Stories" },
+        { "value": "banner_type", "label": "Banner" },
+        { "value": "grid_type", "label": "Grid" },
+        { "value": "spotlight_type", "label": "Spotlight" }
+      ],
+      "default": "reels",
+      "info": "Used when no Vizup app block is added"
+    },
+    {
+      "type": "text",
+      "id": "widget_name",
+      "label": "Widget name (optional)",
+      "info": "Match a specific Vizup widget name when multiple widgets exist"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 40
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "FW Video Reels"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,51 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "type": "header",
+  "name": "Header",
+  "sections": {
+    "fw_announcement": {
+      "type": "fw-announcement",
+      "blocks": {
+        "announce_1": {
+          "type": "announcement",
+          "settings": {
+            "text": "Free delivery across Qatar on orders over QAR 200",
+            "highlight": "QAR 200"
+          }
+        },
+        "announce_2": {
+          "type": "announcement",
+          "settings": {
+            "text": "New arrivals every week — curated for every age"
+          }
+        }
+      },
+      "block_order": ["announce_1", "announce_2"],
+      "settings": {
+        "speed": 5,
+        "color_scheme": "scheme-2"
+      }
+    },
+    "fw_header": {
+      "type": "fw-header",
+      "settings": {
+        "logo_width_mobile": 168,
+        "logo_width_desktop": 176,
+        "menu": "main-menu",
+        "show_search": true,
+        "show_localization": true,
+        "sticky_behavior": "scroll-up",
+        "color_scheme": "scheme-1"
+      }
+    }
+  },
+  "order": ["fw_announcement", "fw_header"]
+}

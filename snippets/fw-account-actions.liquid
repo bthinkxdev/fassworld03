@@ -1,0 +1,63 @@
+{%- comment -%}
+  FASWORLD account panel — guest / signed-in.
+  Routes mirror Horizon snippets/account-actions.liquid.
+{%- endcomment -%}
+
+<div class="fw-account__panel">
+  <header class="fw-account__header">
+    <h2 id="account-drawer-heading" class="fw-account__title">
+      {%- if customer and customer.first_name != blank -%}
+        {{ 'content.account_title_personalized' | t: first_name: customer.first_name }}
+      {%- else -%}
+        {{ 'content.account_title' | t }}
+      {%- endif -%}
+    </h2>
+    {%- if customer -%}
+      <p class="fw-account__email">
+        {%- if customer.email -%}
+          {{ customer.email }}
+        {%- elsif customer.phone -%}
+          {{ customer.phone }}
+        {%- endif -%}
+      </p>
+    {%- endif -%}
+  </header>
+
+  {%- unless customer -%}
+    <div class="fw-account__guest">
+      <a
+        href="{% if request.design_mode %}{{ routes.account_url }}{% else %}{{ routes.storefront_login_url }}{% endif %}"
+        class="fw-account__link fw-account__link--primary"
+      >
+        {{ 'actions.log_in' | t }}
+      </a>
+      <a
+        href="{% if request.design_mode %}{{ routes.account_url }}{% else %}{{ routes.storefront_login_url }}{% endif %}"
+        class="fw-account__link fw-account__link--ghost"
+      >
+        {{ 'actions.sign_in_options' | t }}
+      </a>
+    </div>
+  {%- endunless -%}
+
+  <nav class="fw-account__nav" aria-label="{{ 'content.account_title' | t }}">
+    <ul class="fw-account__list">
+      <li>
+        <a href="{{ routes.account_url }}" class="fw-account__link fw-account__link--tile">
+          <span class="fw-account__icon" aria-hidden="true">
+            {{- 'icon-orders.svg' | inline_asset_content -}}
+          </span>
+          {{ 'content.account_orders' | t }}
+        </a>
+      </li>
+      <li>
+        <a href="{{ routes.account_addresses_url }}" class="fw-account__link fw-account__link--tile">
+          <span class="fw-account__icon" aria-hidden="true">
+            {{- 'icon-account.svg' | inline_asset_content -}}
+          </span>
+          {{ 'content.account_profile' | t }}
+        </a>
+      </li>
+    </ul>
+  </nav>
+</div>

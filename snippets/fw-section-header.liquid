@@ -1,0 +1,53 @@
+{%- doc -%}
+  Shared section header for FASWORLD sections.
+  Title and trailing meta (optional countdown + CTA) share one row; optional subheading below.
+  @param {string} heading
+  @param {string} [subheading]
+  @param {string} [cta_label]
+  @param {string} [cta_link]
+  @param {string} [ends_at] - ISO datetime for countdown
+  @param {string} [countdown_label]
+  @param {boolean} [show_countdown]
+{%- enddoc -%}
+
+{%- liquid
+  assign show_timer = false
+  if show_countdown and ends_at != blank
+    assign show_timer = true
+  endif
+  assign show_cta = false
+  if cta_label != blank and cta_link != blank
+    assign show_cta = true
+  endif
+  assign show_meta = false
+  if show_timer or show_cta
+    assign show_meta = true
+  endif
+-%}
+
+{%- if heading != blank or subheading != blank or show_meta -%}
+  <header class="fw-section__header">
+    {%- if heading != blank or show_meta -%}
+      <div class="fw-section__row{% if show_timer %} fw-section__row--meta{% endif %}">
+        {%- if heading != blank -%}
+          <h2 class="fw-section__title">{{ heading | escape }}</h2>
+        {%- endif -%}
+
+        {%- if show_meta -%}
+          <div class="fw-section__meta">
+            {%- if show_timer -%}
+              {% render 'fw-countdown', ends_at: ends_at, label: countdown_label %}
+            {%- endif -%}
+            {%- if show_cta -%}
+              <a class="fw-section__cta" href="{{ cta_link }}">{{ cta_label | escape }}</a>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if subheading != blank -%}
+      <p class="fw-section__text">{{ subheading | escape }}</p>
+    {%- endif -%}
+  </header>
+{%- endif -%}

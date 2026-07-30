@@ -1,0 +1,157 @@
+{{ 'fw-home.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign cols = section.settings.columns_desktop | default: 2
+-%}
+
+<section
+  class="fw-home fw-featured-collections color-{{ section.settings.color_scheme }}"
+  style="padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;"
+>
+  <div class="fw-section__inner">
+    {% render 'fw-section-header',
+      heading: section.settings.heading,
+      subheading: section.settings.subheading,
+      cta_label: section.settings.cta_label,
+      cta_link: section.settings.cta_link
+    %}
+
+    <ul class="fw-featured-grid fw-featured-grid--{{ cols }}" role="list">
+      {%- if section.settings.collection_list != blank -%}
+        {%- for collection in section.settings.collection_list -%}
+          {%- liquid
+            assign image = collection.featured_image
+            if image == blank and collection.products.first != blank
+              assign image = collection.products.first.featured_image
+            endif
+          -%}
+          <li>
+            <a class="fw-featured-card" href="{{ collection.url }}">
+              <div class="fw-featured-card__media">
+                {%- if image != blank -%}
+                  {{
+                    image
+                    | image_url: width: 1200
+                    | image_tag:
+                      loading: 'lazy',
+                      widths: '400, 600, 800, 1000, 1200',
+                      sizes: '(max-width: 749px) 100vw, 45vw',
+                      alt: collection.title
+                  }}
+                {%- else -%}
+                  {{ 'collection-1' | placeholder_svg_tag }}
+                {%- endif -%}
+              </div>
+              <div class="fw-featured-card__body">
+                <h3 class="fw-featured-card__title">{{ collection.title | escape }}</h3>
+                <p class="fw-featured-card__meta">
+                  {{ collection.products_count }}
+                  {{ collection.products_count | pluralize: 'product', 'products' }}
+                </p>
+              </div>
+            </a>
+          </li>
+        {%- endfor -%}
+      {%- else -%}
+        {%- assign placeholder_count = cols | plus: 0 -%}
+        {%- if placeholder_count < 1 -%}
+          {%- assign placeholder_count = 1 -%}
+        {%- endif -%}
+        {%- for i in (1..placeholder_count) -%}
+          <li>
+            <div class="fw-featured-card">
+              <div class="fw-featured-card__media">
+                {{ 'collection-1' | placeholder_svg_tag }}
+              </div>
+              <div class="fw-featured-card__body">
+                <h3 class="fw-featured-card__title">Collection</h3>
+              </div>
+            </div>
+          </li>
+        {%- endfor -%}
+      {%- endif -%}
+    </ul>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "FW Featured Collection",
+  "tag": "section",
+  "class": "fw-featured-collections-section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Premium Collection"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "CTA label"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "CTA link"
+    },
+    {
+      "type": "collection_list",
+      "id": "collection_list",
+      "label": "Collections",
+      "limit": 4
+    },
+    {
+      "type": "select",
+      "id": "columns_desktop",
+      "label": "Desktop columns",
+      "options": [
+        { "value": "1", "label": "1" },
+        { "value": "2", "label": "2" },
+        { "value": "3", "label": "3" }
+      ],
+      "default": "1"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    }
+  ],
+  "presets": [
+    {
+      "name": "FW Featured Collection"
+    }
+  ]
+}
+{% endschema %}

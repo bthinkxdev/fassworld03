@@ -1,0 +1,47 @@
+{%- doc -%}
+  Renders one selectable product option value (radio + chrome).
+
+  @param {object} value - ProductOptionValue
+  @param {object} product - Product
+  @param {object} option - Product option
+  @param {string} section_id - Section id for unique input ids
+  @param {number} option_index - Zero-based option index
+  @param {number} value_index - Zero-based value index
+  @param {string} mode - 'image' or 'text'
+{%- enddoc -%}
+
+{%- liquid
+  assign visual_mode = mode | default: 'text'
+  assign input_id = 'fw-option-' | append: section_id | append: '-' | append: option_index | append: '-' | append: value_index
+  assign choice_class = 'fw-product__option-choice'
+  if visual_mode == 'image'
+    assign choice_class = choice_class | append: ' fw-product__option-choice--image'
+  else
+    assign choice_class = choice_class | append: ' fw-product__option-choice--text'
+  endif
+  unless value.available
+    assign choice_class = choice_class | append: ' is-unavailable'
+  endunless
+-%}
+
+<label class="{{ choice_class }}" for="{{ input_id }}">
+  <input
+    id="{{ input_id }}"
+    class="fw-product__option-input"
+    type="radio"
+    name="fw-option-{{ section_id }}-{{ option_index }}"
+    value="{{ value.name | escape }}"
+    data-fw-product-option-input
+    data-option-index="{{ option_index }}"
+    data-option-value="{{ value.name | escape }}"
+    data-available="{% if value.available %}true{% else %}false{% endif %}"
+    aria-label="{{ value.name | escape }}"
+    {% if value.selected %}checked{% endif %}
+  >
+  {% render 'fw-option-visual',
+    value: value,
+    product: product,
+    option: option,
+    mode: visual_mode
+  %}
+</label>

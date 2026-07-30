@@ -1,0 +1,123 @@
+{%- doc -%}
+  Step-based product discovery rows.
+  Optional focus_mode (Flash Sale): single-row center focus with one active card.
+  Splits into two independent rows when product count exceeds 10 (disabled in focus mode).
+  @param {object} collection
+  @param {number} products_to_show
+  @param {string} [badge_label]
+  @param {boolean} [show_sale_badge]
+  @param {boolean} [sale_emphasis]
+  @param {string} [badge_variant] - sale | bestseller (default: sale)
+  @param {boolean} [focus_mode]
+{%- enddoc -%}
+
+{%- liquid
+  assign limit = products_to_show | default: 12
+  assign use_sale_badge = show_sale_badge | default: false
+  assign use_sale_emphasis = sale_emphasis | default: false
+  assign use_badge_variant = badge_variant | default: 'sale'
+  assign use_focus = focus_mode | default: false
+  assign product_count = 0
+
+  if collection != blank
+    for product in collection.products limit: limit
+      assign product_count = product_count | plus: 1
+    endfor
+  endif
+
+  assign dual_rows = false
+  assign row_one_limit = product_count
+  assign row_two_offset = 0
+  assign row_two_limit = 0
+
+  if use_focus == false and product_count > 10
+    assign dual_rows = true
+    assign row_one_limit = product_count | plus: 1 | divided_by: 2
+    assign row_two_offset = row_one_limit
+    assign row_two_limit = product_count | minus: row_one_limit
+  endif
+-%}
+
+{%- if product_count > 0 -%}
+  <div
+    class="fw-product-discovery{% if use_focus %} fw-product-discovery--focus{% endif %}"
+    data-fw-discovery
+    data-fw-discovery-interval="3500"
+    {% if use_focus %}data-fw-discovery-focus{% endif %}
+  >
+    <div class="fw-product-discovery__row" data-fw-discovery-row>
+      <ul
+        class="fw-product-discovery__track"
+        data-fw-discovery-track
+        role="list"
+        tabindex="0"
+        aria-label="Product list"
+      >
+        {%- for product in collection.products limit: row_one_limit -%}
+          <li class="fw-product-discovery__item" data-fw-discovery-item>
+            {% render 'fw-product-card',
+              product: product,
+              badge_label: badge_label,
+              show_sale_badge: use_sale_badge,
+              sale_emphasis: use_sale_emphasis,
+              badge_variant: use_badge_variant
+            %}
+          </li>
+        {%- endfor -%}
+      </ul>
+    </div>
+
+    {%- if dual_rows -%}
+      <div class="fw-product-discovery__row" data-fw-discovery-row>
+        <ul
+          class="fw-product-discovery__track"
+          data-fw-discovery-track
+          role="list"
+          tabindex="0"
+          aria-label="Product list"
+        >
+          {%- for product in collection.products offset: row_two_offset limit: row_two_limit -%}
+            <li class="fw-product-discovery__item" data-fw-discovery-item>
+              {% render 'fw-product-card',
+                product: product,
+                badge_label: badge_label,
+                show_sale_badge: use_sale_badge,
+                sale_emphasis: use_sale_emphasis,
+                badge_variant: use_badge_variant
+              %}
+            </li>
+          {%- endfor -%}
+        </ul>
+      </div>
+    {%- endif -%}
+  </div>
+{%- else -%}
+  <div
+    class="fw-product-discovery{% if use_focus %} fw-product-discovery--focus{% endif %}"
+    data-fw-discovery
+    data-fw-discovery-interval="3500"
+    {% if use_focus %}data-fw-discovery-focus{% endif %}
+  >
+    <div class="fw-product-discovery__row" data-fw-discovery-row>
+      <ul
+        class="fw-product-discovery__track"
+        data-fw-discovery-track
+        role="list"
+        tabindex="0"
+        aria-label="Product list"
+      >
+        {%- for i in (1..4) -%}
+          <li class="fw-product-discovery__item" data-fw-discovery-item>
+            {% render 'fw-product-card',
+              product: blank,
+              badge_label: badge_label,
+              show_sale_badge: use_sale_badge,
+              sale_emphasis: use_sale_emphasis,
+              badge_variant: use_badge_variant
+            %}
+          </li>
+        {%- endfor -%}
+      </ul>
+    </div>
+  </div>
+{%- endif -%}

@@ -1,0 +1,857 @@
+{% doc %}
+  @prompt
+    Create a logo showcase/carousel block:
+    
+    Features:
+    
+      Auto-scrolling horizontal logo carousel
+      Infinite loop animation
+      Grayscale logos that colorize on hover
+      Optional link for each logo
+      Pause on hover
+    
+    
+    Settings:
+    
+      Logo images (up to 12)
+      Link for each logo (optional)
+      Section heading (e.g., “As Seen In”, “Trusted By”)
+      Scroll speed
+      Logo size (small/medium/large)
+      Grayscale effect toggle
+      Background color
+      Spacing between logos
+    
+    
+    Requirements:
+    
+      Smooth CSS animation (no jank)
+      Responsive (fewer logos visible on mobile)
+      Lazy loading
+      Works without JavaScript (CSS-only animation)
+      Accessible alt text for each logo
+    
+    
+    Generate as a theme block., Create a bestseller showcase section for my [PAGE_NAME] page. Display the top [NUMBER] products from the [COLLECTION_NAME] collection (I will create a manually sorted Bestsellers collection). Each product card should include: a Bestseller badge in [BADGE_COLOR], the product image, title, price, star rating (pulled from metafield [RATING_METAFIELD] or hardcoded as [DEFAULT_RATING]), and an Add to Cart button. The first product should be displayed larger as the hero/featured item, with the remaining products in a grid below. Add a section heading of [SECTION_HEADING] and a View All link pointing to the collection page. Use [LAYOUT_STYLE] (options: hero-grid, carousel, numbered-list). Generate the Liquid section with schema, CSS, and optional JavaScript for carousel mode., IWANT SMALL SIZE , UPPER ONE BIG REMOVE, Number of products 2 ONLY
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% liquid
+  assign collection = block.settings.collection
+  assign products_to_show = block.settings.products_count
+  assign layout = block.settings.layout_style
+  assign rating_metafield_key = block.settings.rating_metafield
+%}
+
+{% style %}
+  .ai-bestseller-{{ ai_gen_id }} {
+    display: block;
+    width: 100%;
+    padding: {{ block.settings.section_padding }}px 15px;
+    background-color: {{ block.settings.background_color }};
+  }
+
+  .ai-bestseller-container-{{ ai_gen_id }} {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .ai-bestseller-header-{{ ai_gen_id }} {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .ai-bestseller-heading-{{ ai_gen_id }} {
+    font-size: {{ block.settings.heading_size }}px;
+    color: {{ block.settings.heading_color }};
+    margin: 0;
+  }
+
+  .ai-bestseller-view-all-{{ ai_gen_id }} {
+    font-size: 12px;
+    color: {{ block.settings.link_color }};
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .ai-bestseller-view-all-{{ ai_gen_id }}:hover {
+    text-decoration: underline;
+  }
+
+  .ai-bestseller-grid-{{ ai_gen_id }} {
+    display: grid;
+    gap: {{ block.settings.grid_gap }}px;
+    {% if layout == 'carousel' %}
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    {% else %}
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    {% endif %}
+  }
+
+  .ai-bestseller-card-{{ ai_gen_id }} {
+    position: relative;
+    background-color: {{ block.settings.card_background }};
+    border-radius: {{ block.settings.card_border_radius }}px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid {{ block.settings.card_border_color }};
+  }
+
+  .ai-bestseller-badge-{{ ai_gen_id }} {
+    position: absolute;
+    top: 8px;
+    {% if block.settings.badge_position == 'left' %}
+      left: 8px;
+    {% else %}
+      right: 8px;
+    {% endif %}
+    background-color: {{ block.settings.badge_color }};
+    color: {{ block.settings.badge_text_color }};
+    padding: 4px 8px;
+    border-radius: {{ block.settings.badge_border_radius }}px;
+    font-size: 10px;
+    font-weight: 700;
+    z-index: 2;
+    text-transform: uppercase;
+  }
+
+  {% if layout == 'numbered-list' %}
+    .ai-bestseller-number-{{ ai_gen_id }} {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background-color: {{ block.settings.number_background }};
+      color: {{ block.settings.number_text_color }};
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      z-index: 2;
+    }
+  {% endif %}
+
+  .ai-bestseller-image-wrapper-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+    padding-bottom: 100%;
+    overflow: hidden;
+    background-color: #f4f4f4;
+  }
+
+  .ai-bestseller-image-{{ ai_gen_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ai-bestseller-placeholder-{{ ai_gen_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ai-bestseller-placeholder-{{ ai_gen_id }} svg {
+    width: 60%;
+    height: 60%;
+    opacity: 0.3;
+  }
+
+  .ai-bestseller-content-{{ ai_gen_id }} {
+    padding: 10px;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ai-bestseller-title-{{ ai_gen_id }} {
+    font-size: {{ block.settings.product_title_size }}px;
+    color: {{ block.settings.text_color }};
+    margin: 0 0 6px;
+    font-weight: 600;
+    text-decoration: none;
+    display: block;
+    line-height: 1.3;
+  }
+
+  .ai-bestseller-title-{{ ai_gen_id }}:hover {
+    color: {{ block.settings.link_color }};
+  }
+
+  .ai-bestseller-rating-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    margin-bottom: 6px;
+  }
+
+  .ai-bestseller-stars-{{ ai_gen_id }} {
+    display: flex;
+    gap: 1px;
+  }
+
+  .ai-bestseller-star-{{ ai_gen_id }} {
+    color: {{ block.settings.star_color }};
+    font-size: 12px;
+  }
+
+  .ai-bestseller-star-empty-{{ ai_gen_id }} {
+    color: #e0e0e0;
+    font-size: 12px;
+  }
+
+  .ai-bestseller-rating-count-{{ ai_gen_id }} {
+    font-size: 10px;
+    color: #666;
+  }
+
+  .ai-bestseller-price-{{ ai_gen_id }} {
+    font-size: {{ block.settings.price_size }}px;
+    color: {{ block.settings.text_color }};
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .ai-bestseller-button-{{ ai_gen_id }} {
+    width: 100%;
+    padding: 8px 12px;
+    background-color: {{ block.settings.button_background }};
+    color: {{ block.settings.button_text_color }};
+    border: none;
+    border-radius: {{ block.settings.button_border_radius }}px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    text-align: center;
+    text-decoration: none;
+    display: block;
+  }
+
+  .ai-bestseller-button-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.button_hover_background }};
+  }
+
+  {% if layout == 'carousel' %}
+    .ai-bestseller-carousel-wrapper-{{ ai_gen_id }} {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ai-bestseller-carousel-track-{{ ai_gen_id }} {
+      display: flex;
+      gap: {{ block.settings.grid_gap }}px;
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .ai-bestseller-carousel-track-{{ ai_gen_id }}::-webkit-scrollbar {
+      display: none;
+    }
+
+    .ai-bestseller-carousel-card-{{ ai_gen_id }} {
+      flex: 0 0 200px;
+      min-width: 200px;
+    }
+
+    .ai-bestseller-carousel-nav-{{ ai_gen_id }} {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 15px;
+    }
+
+    .ai-bestseller-carousel-button-{{ ai_gen_id }} {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background-color: {{ block.settings.button_background }};
+      color: {{ block.settings.button_text_color }};
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .ai-bestseller-carousel-button-{{ ai_gen_id }}:hover {
+      background-color: {{ block.settings.button_hover_background }};
+    }
+  {% endif %}
+
+  .ai-bestseller-empty-{{ ai_gen_id }} {
+    text-align: center;
+    padding: 40px 20px;
+    color: #666;
+    font-size: 14px;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-bestseller-heading-{{ ai_gen_id }} {
+      font-size: {{ block.settings.heading_size | times: 0.7 }}px;
+    }
+
+    .ai-bestseller-grid-{{ ai_gen_id }} {
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    }
+
+    {% if layout == 'carousel' %}
+      .ai-bestseller-carousel-card-{{ ai_gen_id }} {
+        flex: 0 0 160px;
+        min-width: 160px;
+      }
+    {% endif %}
+  }
+{% endstyle %}
+
+<bestseller-showcase-{{ ai_gen_id }} class="ai-bestseller-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-bestseller-container-{{ ai_gen_id }}">
+    <div class="ai-bestseller-header-{{ ai_gen_id }}">
+      {% if block.settings.section_heading != blank %}
+        <h2 class="ai-bestseller-heading-{{ ai_gen_id }}">{{ block.settings.section_heading }}</h2>
+      {% endif %}
+      {% if collection %}
+        <a href="{{ collection.url }}" class="ai-bestseller-view-all-{{ ai_gen_id }}">
+          {{ block.settings.view_all_text }}
+        </a>
+      {% endif %}
+    </div>
+
+    {% if collection and collection.products.size > 0 %}
+      {% if layout == 'carousel' %}
+        <div class="ai-bestseller-carousel-wrapper-{{ ai_gen_id }}">
+          <div class="ai-bestseller-carousel-track-{{ ai_gen_id }}" data-carousel-track>
+            {% for product in collection.products limit: products_to_show %}
+              {% liquid
+                assign rating_value = block.settings.default_rating
+                if rating_metafield_key != blank
+                  assign metafield_parts = rating_metafield_key | split: '.'
+                  if metafield_parts.size == 2
+                    assign namespace = metafield_parts[0]
+                    assign key = metafield_parts[1]
+                    if product.metafields[namespace][key] != blank
+                      assign rating_value = product.metafields[namespace][key]
+                    endif
+                  endif
+                endif
+              %}
+              <div class="ai-bestseller-card-{{ ai_gen_id }} ai-bestseller-carousel-card-{{ ai_gen_id }}">
+                {% if block.settings.show_badge %}
+                  <div class="ai-bestseller-badge-{{ ai_gen_id }}">{{ block.settings.badge_text }}</div>
+                {% endif %}
+                
+                <div class="ai-bestseller-image-wrapper-{{ ai_gen_id }}">
+                  {% if product.featured_image %}
+                    <img
+                      src="{{ product.featured_image | image_url: width: 400 }}"
+                      alt="{{ product.featured_image.alt | escape }}"
+                      class="ai-bestseller-image-{{ ai_gen_id }}"
+                      loading="lazy"
+                      width="400"
+                      height="400"
+                    >
+                  {% else %}
+                    <div class="ai-bestseller-placeholder-{{ ai_gen_id }}">
+                      {{ 'product-1' | placeholder_svg_tag }}
+                    </div>
+                  {% endif %}
+                </div>
+
+                <div class="ai-bestseller-content-{{ ai_gen_id }}">
+                  <a href="{{ product.url }}" class="ai-bestseller-title-{{ ai_gen_id }}">
+                    {{ product.title }}
+                  </a>
+
+                  {% if block.settings.show_rating %}
+                    <div class="ai-bestseller-rating-{{ ai_gen_id }}">
+                      <div class="ai-bestseller-stars-{{ ai_gen_id }}">
+                        {% for i in (1..5) %}
+                          {% if i <= rating_value %}
+                            <span class="ai-bestseller-star-{{ ai_gen_id }}">★</span>
+                          {% else %}
+                            <span class="ai-bestseller-star-empty-{{ ai_gen_id }}">★</span>
+                          {% endif %}
+                        {% endfor %}
+                      </div>
+                      {% if block.settings.show_rating_count and product.metafields.reviews.rating_count %}
+                        <span class="ai-bestseller-rating-count-{{ ai_gen_id }}">({{ product.metafields.reviews.rating_count }})</span>
+                      {% endif %}
+                    </div>
+                  {% endif %}
+
+                  <div class="ai-bestseller-price-{{ ai_gen_id }}">
+                    {{ product.price | money_without_trailing_zeros }}
+                  </div>
+
+                  <a href="{{ product.url }}" class="ai-bestseller-button-{{ ai_gen_id }}">
+                    {{ block.settings.button_text }}
+                  </a>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+          <div class="ai-bestseller-carousel-nav-{{ ai_gen_id }}">
+            <button class="ai-bestseller-carousel-button-{{ ai_gen_id }}" data-carousel-prev aria-label="Previous">‹</button>
+            <button class="ai-bestseller-carousel-button-{{ ai_gen_id }}" data-carousel-next aria-label="Next">›</button>
+          </div>
+        </div>
+      {% else %}
+        <div class="ai-bestseller-grid-{{ ai_gen_id }}">
+          {% for product in collection.products limit: products_to_show %}
+            {% liquid
+              assign rating_value = block.settings.default_rating
+              if rating_metafield_key != blank
+                assign metafield_parts = rating_metafield_key | split: '.'
+                if metafield_parts.size == 2
+                  assign namespace = metafield_parts[0]
+                  assign key = metafield_parts[1]
+                  if product.metafields[namespace][key] != blank
+                    assign rating_value = product.metafields[namespace][key]
+                  endif
+                endif
+              endif
+            %}
+            <div class="ai-bestseller-card-{{ ai_gen_id }}">
+              {% if block.settings.show_badge %}
+                <div class="ai-bestseller-badge-{{ ai_gen_id }}">{{ block.settings.badge_text }}</div>
+              {% endif %}
+              
+              {% if layout == 'numbered-list' %}
+                <div class="ai-bestseller-number-{{ ai_gen_id }}">{{ forloop.index }}</div>
+              {% endif %}
+
+              <div class="ai-bestseller-image-wrapper-{{ ai_gen_id }}">
+                {% if product.featured_image %}
+                  <img
+                    src="{{ product.featured_image | image_url: width: 400 }}"
+                    alt="{{ product.featured_image.alt | escape }}"
+                    class="ai-bestseller-image-{{ ai_gen_id }}"
+                    loading="lazy"
+                    width="400"
+                    height="400"
+                  >
+                {% else %}
+                  <div class="ai-bestseller-placeholder-{{ ai_gen_id }}">
+                    {{ 'product-1' | placeholder_svg_tag }}
+                  </div>
+                {% endif %}
+              </div>
+
+              <div class="ai-bestseller-content-{{ ai_gen_id }}">
+                <a href="{{ product.url }}" class="ai-bestseller-title-{{ ai_gen_id }}">
+                  {{ product.title }}
+                </a>
+
+                {% if block.settings.show_rating %}
+                  <div class="ai-bestseller-rating-{{ ai_gen_id }}">
+                    <div class="ai-bestseller-stars-{{ ai_gen_id }}">
+                      {% for i in (1..5) %}
+                        {% if i <= rating_value %}
+                          <span class="ai-bestseller-star-{{ ai_gen_id }}">★</span>
+                        {% else %}
+                          <span class="ai-bestseller-star-empty-{{ ai_gen_id }}">★</span>
+                        {% endif %}
+                      {% endfor %}
+                    </div>
+                    {% if block.settings.show_rating_count and product.metafields.reviews.rating_count %}
+                      <span class="ai-bestseller-rating-count-{{ ai_gen_id }}">({{ product.metafields.reviews.rating_count }})</span>
+                    {% endif %}
+                  </div>
+                {% endif %}
+
+                <div class="ai-bestseller-price-{{ ai_gen_id }}">
+                  {{ product.price | money_without_trailing_zeros }}
+                </div>
+
+                <a href="{{ product.url }}" class="ai-bestseller-button-{{ ai_gen_id }}">
+                  {{ block.settings.button_text }}
+                </a>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% else %}
+      <div class="ai-bestseller-empty-{{ ai_gen_id }}">
+        <p>Select a collection to display bestselling products</p>
+      </div>
+    {% endif %}
+  </div>
+</bestseller-showcase-{{ ai_gen_id }}>
+
+{% if layout == 'carousel' %}
+<script>
+  (function() {
+    class BestsellerShowcase{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+      }
+
+      connectedCallback() {
+        this.track = this.querySelector('[data-carousel-track]');
+        this.prevButton = this.querySelector('[data-carousel-prev]');
+        this.nextButton = this.querySelector('[data-carousel-next]');
+        
+        if (this.track && this.prevButton && this.nextButton) {
+          this.setupCarousel();
+        }
+      }
+
+      setupCarousel() {
+        this.prevButton.addEventListener('click', () => {
+          this.track.scrollBy({
+            left: -220,
+            behavior: 'smooth'
+          });
+        });
+
+        this.nextButton.addEventListener('click', () => {
+          this.track.scrollBy({
+            left: 220,
+            behavior: 'smooth'
+          });
+        });
+      }
+    }
+
+    customElements.define('bestseller-showcase-{{ ai_gen_id }}', BestsellerShowcase{{ ai_gen_id }});
+  })();
+</script>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Bestseller showcase",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "range",
+      "id": "products_count",
+      "label": "Number of products",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "default": 2
+    },
+    {
+      "type": "text",
+      "id": "section_heading",
+      "label": "Section heading",
+      "default": "Bestsellers"
+    },
+    {
+      "type": "text",
+      "id": "view_all_text",
+      "label": "View all link text",
+      "default": "View all"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "layout_style",
+      "label": "Layout style",
+      "options": [
+        {
+          "value": "grid",
+          "label": "Grid"
+        },
+        {
+          "value": "carousel",
+          "label": "Carousel"
+        },
+        {
+          "value": "numbered-list",
+          "label": "Numbered list"
+        }
+      ],
+      "default": "grid"
+    },
+    {
+      "type": "range",
+      "id": "grid_gap",
+      "label": "Grid spacing",
+      "min": 5,
+      "max": 30,
+      "step": 5,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "section_padding",
+      "label": "Section padding",
+      "min": 10,
+      "max": 60,
+      "step": 10,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Badge"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_badge",
+      "label": "Show bestseller badge",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "badge_text",
+      "label": "Badge text",
+      "default": "Bestseller"
+    },
+    {
+      "type": "color",
+      "id": "badge_color",
+      "label": "Badge background",
+      "default": "#f7cb14"
+    },
+    {
+      "type": "color",
+      "id": "badge_text_color",
+      "label": "Badge text color",
+      "default": "#000000"
+    },
+    {
+      "type": "select",
+      "id": "badge_position",
+      "label": "Badge position",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "right"
+    },
+    {
+      "type": "range",
+      "id": "badge_border_radius",
+      "label": "Badge border radius",
+      "min": 0,
+      "max": 15,
+      "step": 1,
+      "unit": "px",
+      "default": 3
+    },
+    {
+      "type": "header",
+      "content": "Numbered list style"
+    },
+    {
+      "type": "color",
+      "id": "number_background",
+      "label": "Number background",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "number_text_color",
+      "label": "Number text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Rating"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "label": "Show star rating",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "rating_metafield",
+      "label": "Rating metafield",
+      "info": "Format: namespace.key (e.g., reviews.rating)"
+    },
+    {
+      "type": "range",
+      "id": "default_rating",
+      "label": "Default rating",
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "default": 5
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating_count",
+      "label": "Show rating count",
+      "default": false,
+      "info": "Requires reviews.rating_count metafield"
+    },
+    {
+      "type": "color",
+      "id": "star_color",
+      "label": "Star color",
+      "default": "#f7cb14"
+    },
+    {
+      "type": "header",
+      "content": "Product card"
+    },
+    {
+      "type": "range",
+      "id": "product_title_size",
+      "label": "Title size",
+      "min": 10,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "price_size",
+      "label": "Price size",
+      "min": 12,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "card_background",
+      "label": "Card background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "card_border_color",
+      "label": "Card border color",
+      "default": "#e6e6e6"
+    },
+    {
+      "type": "range",
+      "id": "card_border_radius",
+      "label": "Card border radius",
+      "min": 0,
+      "max": 15,
+      "step": 1,
+      "unit": "px",
+      "default": 6
+    },
+    {
+      "type": "header",
+      "content": "Button"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button text",
+      "default": "View"
+    },
+    {
+      "type": "color",
+      "id": "button_background",
+      "label": "Button background",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_background",
+      "label": "Button hover background",
+      "default": "#333333"
+    },
+    {
+      "type": "range",
+      "id": "button_border_radius",
+      "label": "Button border radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Section background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size",
+      "min": 16,
+      "max": 36,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "link_color",
+      "label": "Link color",
+      "default": "#000000"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Bestseller showcase"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,68 @@
+{%- doc -%}
+  Compact collection tile for Categories and Shop by Age.
+  @param {object} [collection]
+  @param {string} [title] - label override / standalone tile title
+  @param {string} [url] - href override / standalone tile link
+  @param {object} [image] - image override / standalone tile image
+  @param {string} [image_ratio] - square | portrait
+  @param {string} [label_style] - below | overlay
+  @param {string} [variant] - default | action
+{%- enddoc -%}
+
+{%- liquid
+  assign ratio = image_ratio | default: 'square'
+  assign label = label_style | default: 'below'
+  assign tile_variant = variant | default: 'default'
+  assign tile_title = title
+  assign tile_url = url
+  assign tile_image = image
+
+  if collection != blank
+    if tile_title == blank
+      assign tile_title = collection.title
+    endif
+    if tile_url == blank
+      assign tile_url = collection.url
+    endif
+    if tile_image == blank
+      assign tile_image = collection.featured_image
+      if tile_image == blank and collection.products.first != blank
+        assign tile_image = collection.products.first.featured_image
+      endif
+    endif
+  endif
+
+  if tile_url == blank
+    assign tile_url = '#'
+  endif
+-%}
+
+<a
+  class="fw-collection-tile fw-collection-tile--{{ label }}{% if tile_variant != 'default' %} fw-collection-tile--{{ tile_variant }}{% endif %}"
+  href="{{ tile_url }}"
+>
+  <div class="fw-collection-tile__media fw-collection-tile__media--{{ ratio }}">
+    {%- if tile_image != blank -%}
+      {{
+        tile_image
+        | image_url: width: 800
+        | image_tag:
+          loading: 'lazy',
+          widths: '200, 300, 400, 600, 800',
+          sizes: '(max-width: 749px) 30vw, 14vw',
+          alt: tile_title
+      }}
+    {%- elsif tile_variant == 'action' -%}
+      <span class="fw-collection-tile__action" aria-hidden="true">
+        <span class="svg-wrapper">
+          {{- 'icon-arrow.svg' | inline_asset_content -}}
+        </span>
+      </span>
+    {%- else -%}
+      {{ 'collection-1' | placeholder_svg_tag: 'fw-collection-tile__placeholder' }}
+    {%- endif -%}
+  </div>
+  {%- if tile_title != blank -%}
+    <span class="fw-collection-tile__title">{{ tile_title | escape }}</span>
+  {%- endif -%}
+</a>

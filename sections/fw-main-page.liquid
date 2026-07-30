@@ -1,0 +1,56 @@
+{{ 'fw-content.css' | asset_url | stylesheet_tag }}
+
+<section
+  class="fw-page fw-page--content color-{{ section.settings.color_scheme }}"
+  style="padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;"
+>
+  <div class="fw-page__inner">
+    <h1 class="fw-page__title">{{ page.title | escape }}</h1>
+    {%- if page.content != blank -%}
+      <div class="fw-rte">
+        {{ page.content }}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "FW Page",
+  "tag": "section",
+  "class": "fw-main-page-section",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    }
+  ],
+  "presets": [
+    {
+      "name": "FW Page"
+    }
+  ]
+}
+{% endschema %}

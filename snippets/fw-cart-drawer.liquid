@@ -1,0 +1,118 @@
+{% comment %}
+  Shopify Checkout is hosted (not theme CSS). Brand via Admin → Checkout → Branding.
+{% endcomment %}
+
+<dialog
+  id="fw-cart-drawer"
+  class="fw-cart-drawer"
+  data-fw-cart-drawer
+  aria-labelledby="fw-cart-drawer-title"
+>
+  <div class="fw-cart-drawer__sheet">
+    <div class="fw-cart-drawer__top">
+      <h2 id="fw-cart-drawer-title" class="fw-cart-drawer__title">Cart</h2>
+      <button
+        type="button"
+        class="fw-cart-drawer__close"
+        data-fw-cart-close
+        aria-label="{{ 'actions.close' | t }}"
+      >
+        <span class="svg-wrapper" aria-hidden="true">
+          {{ 'icon-close.svg' | inline_asset_content }}
+        </span>
+      </button>
+    </div>
+
+    <div class="fw-cart-drawer__body" data-fw-cart-drawer-body>
+      {%- if cart == empty or cart.item_count == 0 -%}
+        <div class="fw-cart-drawer__empty" data-fw-cart-drawer-empty>
+          <p class="fw-empty__title">Your cart is empty</p>
+          <p class="fw-empty__text">Looks like you haven’t added anything yet.</p>
+          <a class="fw-btn" href="{{ routes.all_products_collection_url }}" data-fw-cart-close>
+            Continue shopping
+          </a>
+        </div>
+      {%- else -%}
+        <ul class="fw-cart-lines" role="list" data-fw-cart-lines>
+          {%- for item in cart.items -%}
+            <li class="fw-cart-line" data-fw-cart-line data-key="{{ item.key }}">
+              <div class="fw-cart-line__media">
+                {%- if item.image != blank -%}
+                  <img
+                    src="{{ item.image | image_url: width: 240 }}"
+                    alt="{{ item.product.title | escape }}"
+                    width="80"
+                    height="80"
+                    loading="lazy"
+                  >
+                {%- endif -%}
+              </div>
+              <div class="fw-cart-line__body">
+                <a class="fw-cart-line__title" href="{{ item.url }}">{{ item.product.title | escape }}</a>
+                {%- unless item.product.has_only_default_variant -%}
+                  <p class="fw-cart-line__meta">{{ item.variant.title | escape }}</p>
+                {%- endunless -%}
+                <div class="fw-cart-line__row">
+                  <div class="fw-cart-line__qty">
+                    <button
+                      type="button"
+                      data-fw-cart-change
+                      data-key="{{ item.key }}"
+                      data-quantity="{{ item.quantity | minus: 1 }}"
+                      aria-label="Decrease quantity"
+                    >
+                      −
+                    </button>
+                    <input
+                      type="number"
+                      value="{{ item.quantity }}"
+                      min="0"
+                      inputmode="numeric"
+                      aria-label="Quantity"
+                      data-fw-cart-change
+                      data-key="{{ item.key }}"
+                    >
+                    <button
+                      type="button"
+                      data-fw-cart-change
+                      data-key="{{ item.key }}"
+                      data-quantity="{{ item.quantity | plus: 1 }}"
+                      aria-label="Increase quantity"
+                    >
+                      +
+                    </button>
+                  </div>
+                  <span class="fw-cart-line__price">{{ item.final_line_price | money }}</span>
+                </div>
+                <button
+                  type="button"
+                  class="fw-cart-line__remove"
+                  data-fw-cart-change
+                  data-key="{{ item.key }}"
+                  data-quantity="0"
+                >
+                  Remove
+                </button>
+              </div>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+
+    <div
+      class="fw-cart-drawer__footer"
+      data-fw-cart-drawer-footer
+      {% if cart == empty or cart.item_count == 0 %}hidden{% endif %}
+    >
+      <div class="fw-cart-summary__row fw-cart-summary__row--total">
+        <span>Subtotal</span>
+        <span data-fw-cart-subtotal>{{ cart.total_price | money }}</span>
+      </div>
+      <a class="fw-btn fw-btn--block" href="/checkout">Checkout</a>
+      <a class="fw-btn fw-btn--ghost fw-btn--block" href="{{ routes.cart_url }}">View cart</a>
+    </div>
+  </div>
+</dialog>
+
+<script src="{{ 'fw-cart.js' | asset_url }}" defer></script>

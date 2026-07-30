@@ -1,0 +1,267 @@
+{% doc %}
+  @prompt
+    Create scroll to top button with loading, add option to make it left or right position, add option to add scroll loader line size
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-scroll-to-top-{{ ai_gen_id }} {
+    position: fixed;
+    bottom: 30px;
+    {% if block.settings.button_position == 'right' %}
+      right: 30px;
+    {% else %}
+      left: 30px;
+    {% endif %}
+    width: {{ block.settings.button_size }}px;
+    height: {{ block.settings.button_size }}px;
+    background-color: {{ block.settings.button_background }};
+    border-radius: 50%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 1000;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    border: none;
+    padding: 0;
+  }
+
+  .ai-scroll-to-top-{{ ai_gen_id }}.visible {
+    display: flex;
+  }
+
+  .ai-scroll-to-top-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.button_hover_background }};
+    transform: translateY(-3px);
+  }
+
+  .ai-scroll-to-top-icon-{{ ai_gen_id }} {
+    width: calc({{ block.settings.button_size }}px * 0.5);
+    height: calc({{ block.settings.button_size }}px * 0.5);
+    color: {{ block.settings.icon_color }};
+  }
+
+  .ai-scroll-to-top-{{ ai_gen_id }}:hover .ai-scroll-to-top-icon-{{ ai_gen_id }} {
+    color: {{ block.settings.icon_hover_color }};
+  }
+
+  .ai-scroll-progress-{{ ai_gen_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+
+  .ai-scroll-progress-circle-{{ ai_gen_id }} {
+    fill: none;
+    stroke: {{ block.settings.progress_color }};
+    stroke-width: {{ block.settings.progress_width }}px;
+    stroke-dasharray: 283;
+    stroke-dashoffset: 283;
+    transition: stroke-dashoffset 0.1s linear;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-scroll-to-top-{{ ai_gen_id }} {
+      bottom: 20px;
+      {% if block.settings.button_position == 'right' %}
+        right: 20px;
+      {% else %}
+        left: 20px;
+      {% endif %}
+      width: calc({{ block.settings.button_size }}px * 0.85);
+      height: calc({{ block.settings.button_size }}px * 0.85);
+    }
+
+    .ai-scroll-to-top-icon-{{ ai_gen_id }} {
+      width: calc({{ block.settings.button_size }}px * 0.42);
+      height: calc({{ block.settings.button_size }}px * 0.42);
+    }
+  }
+{% endstyle %}
+
+<scroll-to-top-{{ ai_gen_id }} {{ block.shopify_attributes }}>
+  <button
+    class="ai-scroll-to-top-{{ ai_gen_id }}"
+    aria-label="Scroll to top"
+  >
+    <svg class="ai-scroll-progress-{{ ai_gen_id }}" viewBox="0 0 100 100">
+      <circle
+        class="ai-scroll-progress-circle-{{ ai_gen_id }}"
+        cx="50"
+        cy="50"
+        r="45"
+      ></circle>
+    </svg>
+    <svg
+      class="ai-scroll-to-top-icon-{{ ai_gen_id }}"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <polyline points="18 15 12 9 6 15"></polyline>
+    </svg>
+  </button>
+</scroll-to-top-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class ScrollToTop{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.button = this.querySelector('.ai-scroll-to-top-{{ ai_gen_id }}');
+        this.progressCircle = this.querySelector('.ai-scroll-progress-circle-{{ ai_gen_id }}');
+        this.scrollThreshold = {{ block.settings.scroll_threshold }};
+      }
+
+      connectedCallback() {
+        this.setupEventListeners();
+        this.updateProgress();
+      }
+
+      setupEventListeners() {
+        window.addEventListener('scroll', () => {
+          this.toggleVisibility();
+          this.updateProgress();
+        });
+
+        this.button.addEventListener('click', () => {
+          this.scrollToTop();
+        });
+      }
+
+      toggleVisibility() {
+        if (window.pageYOffset > this.scrollThreshold) {
+          this.button.classList.add('visible');
+        } else {
+          this.button.classList.remove('visible');
+        }
+      }
+
+      updateProgress() {
+        const scrollTop = window.pageYOffset;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const scrollPercent = scrollTop / docHeight;
+        const circumference = 283;
+        const offset = circumference - (scrollPercent * circumference);
+        
+        this.progressCircle.style.strokeDashoffset = offset;
+      }
+
+      scrollToTop() {
+        window.scrollTo({
+          top: 0,
+          behavior: 'smooth'
+        });
+      }
+    }
+
+    customElements.define('scroll-to-top-{{ ai_gen_id }}', ScrollToTop{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Scroll to top",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Button"
+    },
+    {
+      "type": "select",
+      "id": "button_position",
+      "label": "Position",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "right"
+    },
+    {
+      "type": "range",
+      "id": "button_size",
+      "label": "Button size",
+      "min": 40,
+      "max": 80,
+      "step": 5,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "scroll_threshold",
+      "label": "Show after scroll",
+      "min": 100,
+      "max": 1000,
+      "step": 50,
+      "unit": "px",
+      "default": 300
+    },
+    {
+      "type": "color",
+      "id": "button_background",
+      "label": "Background color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_background",
+      "label": "Hover background color",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Icon color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "icon_hover_color",
+      "label": "Icon hover color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Progress indicator"
+    },
+    {
+      "type": "range",
+      "id": "progress_width",
+      "label": "Progress line width",
+      "min": 2,
+      "max": 8,
+      "step": 1,
+      "unit": "px",
+      "default": 3
+    },
+    {
+      "type": "color",
+      "id": "progress_color",
+      "label": "Progress color",
+      "default": "#ffffff"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Scroll to top"
+    }
+  ]
+}
+{% endschema %}

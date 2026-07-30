@@ -1,0 +1,298 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "fw_hero": {
+      "type": "fw-hero",
+      "blocks": {
+        "slide_1": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/WhatsApp_Image_2026-05-18_at_11.34.21_PM.jpg",
+            "image_mobile": "shopify://shop_images/WhatsApp_Image_2026-05-18_at_11.34.21_PM.jpg",
+            "heading": "",
+            "text": "",
+            "button_label": "",
+            "button_link": "shopify://collections/all",
+            "text_position": "bottom-left"
+          }
+        },
+        "slide_2": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/WhatsApp_Image_2026-05-18_at_4.00.50_PM.jpg",
+            "image_mobile": "shopify://shop_images/WhatsApp_Image_2026-05-18_at_4.00.50_PM.jpg",
+            "heading": "",
+            "text": "",
+            "button_label": "",
+            "button_link": "shopify://collections/outdoor-activities",
+            "text_position": "bottom-left"
+          }
+        },
+        "slide_3": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/WhatsApp_Image_2026-05-18_at_11.39.25_PM.jpg",
+            "image_mobile": "shopify://shop_images/WhatsApp_Image_2026-05-18_at_11.39.25_PM.jpg",
+            "heading": "",
+            "text": "",
+            "button_label": "",
+            "button_link": "",
+            "text_position": "bottom-left"
+          }
+        }
+      },
+      "block_order": [
+        "slide_1",
+        "slide_2",
+        "slide_3"
+      ],
+      "settings": {
+        "heading": "FASWORLD",
+        "subheading": "",
+        "autoplay": true,
+        "autoplay_speed": 5,
+        "show_dots": true,
+        "overlay_opacity": 0,
+        "color_scheme": "scheme-1"
+      }
+    },
+    "fw_shop_by_category": {
+      "type": "fw-categories",
+      "settings": {
+        "heading": "Shop by Category",
+        "subheading": "",
+        "source_mode": "curated",
+        "collection_list": [
+          "toys-boy",
+          "toys-learning",
+          "baby",
+          "electronics",
+          "outdoor-activities",
+          "bicycle",
+          "building-toys",
+          "electro"
+        ],
+        "image_ratio": "square",
+        "columns_desktop": 6,
+        "color_scheme": "scheme-2",
+        "padding_top": 8,
+        "padding_bottom": 24
+      }
+    },
+    "fw_shop_by_age": {
+      "type": "fw-shop-by-age",
+      "settings": {
+        "heading": "Shop by Age",
+        "subheading": "",
+        "collection_list": [
+          "age-0-2-years",
+          "age-0-2-years-copy",
+          "age-3-5-years-copy",
+          "age-6-8-years-copy",
+          "age-9-12-years-copy"
+        ],
+        "view_all_label": "View all",
+        "view_all_link": "shopify://collections/all",
+        "image_ratio": "square",
+        "label_style": "below",
+        "color_scheme": "scheme-2",
+        "padding_top": 16,
+        "padding_bottom": 24
+      }
+    },
+    "fw_explore_more": {
+      "type": "fw-categories",
+      "settings": {
+        "heading": "Explore More",
+        "subheading": "",
+        "source_mode": "all_except",
+        "exclude_collection_list": [
+          "toys-boy",
+          "toys-learning",
+          "baby",
+          "electronics",
+          "outdoor-activities",
+          "bicycle",
+          "building-toys",
+          "electro",
+          "age-0-2-years",
+          "age-0-2-years-copy",
+          "age-3-5-years-copy",
+          "age-6-8-years-copy",
+          "age-9-12-years-copy",
+          "search",
+          "menubar",
+          "frontpage"
+        ],
+        "max_collections": 18,
+        "layout_mode": "dual_scroll",
+        "image_ratio": "portrait",
+        "columns_desktop": 6,
+        "color_scheme": "scheme-2",
+        "padding_top": 8,
+        "padding_bottom": 32
+      }
+    },
+    "fw_video_reels": {
+      "type": "fw-video-reels",
+      "settings": {
+        "heading": "Watch & shop",
+        "subheading": "",
+        "widget_type": "reels",
+        "widget_name": "",
+        "color_scheme": "scheme-2",
+        "padding_top": 24,
+        "padding_bottom": 40
+      }
+    },
+    "fw_premium": {
+      "type": "fw-featured-collections",
+      "settings": {
+        "heading": "Premium Collection",
+        "subheading": "",
+        "collection_list": [
+          "flash-sale-copy"
+        ],
+        "columns_desktop": "1",
+        "color_scheme": "scheme-1",
+        "padding_top": 24,
+        "padding_bottom": 32
+      }
+    },
+    "fw_best_sellers": {
+      "type": "fw-product-collection",
+      "settings": {
+        "heading": "Best Sellers",
+        "subheading": "",
+        "cta_label": "View all",
+        "cta_link": "shopify://collections/13-years-copy",
+        "collection": "13-years-copy",
+        "products_to_show": 12,
+        "color_scheme": "scheme-1",
+        "padding_top": 40,
+        "padding_bottom": 24,
+        "show_bestseller_badge": true,
+        "badge_label": "Bestseller"
+      }
+    },
+    "fw_new_arrivals": {
+      "type": "fw-product-collection",
+      "settings": {
+        "heading": "New Arrivals",
+        "subheading": "",
+        "cta_label": "View all",
+        "cta_link": "shopify://collections/ride-on",
+        "collection": "ride-on",
+        "products_to_show": 12,
+        "color_scheme": "scheme-2",
+        "padding_top": 24,
+        "padding_bottom": 24
+      }
+    },
+    "fw_trending": {
+      "type": "fw-product-collection",
+      "settings": {
+        "heading": "Trending",
+        "subheading": "",
+        "cta_label": "View all",
+        "cta_link": "shopify://collections/premium-copy",
+        "collection": "premium-copy",
+        "products_to_show": 12,
+        "color_scheme": "scheme-1",
+        "padding_top": 24,
+        "padding_bottom": 24
+      }
+    },
+    "fw_flash_sale": {
+      "type": "fw-flash-sale",
+      "settings": {
+        "heading": "Flash Sale",
+        "subheading": "",
+        "cta_label": "Shop sale",
+        "cta_link": "shopify://collections/best-sellers-copy",
+        "collection": "best-sellers-copy",
+        "products_to_show": 12,
+        "show_countdown": true,
+        "ends_at": "2026-12-31T23:59:59+03:00",
+        "countdown_label": "Ends in",
+        "badge_label": "Sale",
+        "color_scheme": "scheme-1",
+        "padding_top": 24,
+        "padding_bottom": 40
+      }
+    },
+    "fw_why": {
+      "type": "fw-why",
+      "blocks": {
+        "value_1": {
+          "type": "value",
+          "settings": {
+            "title": "Curated quality",
+            "text": "Every product is selected for durability, safety, and lasting joy."
+          }
+        },
+        "value_2": {
+          "type": "value",
+          "settings": {
+            "title": "Thoughtful delivery",
+            "text": "Careful packing and reliable fulfillment across Qatar."
+          }
+        },
+        "value_3": {
+          "type": "value",
+          "settings": {
+            "title": "Trusted support",
+            "text": "A calm, human team when you need guidance."
+          }
+        }
+      },
+      "block_order": [
+        "value_1",
+        "value_2",
+        "value_3"
+      ],
+      "settings": {
+        "heading": "Why FASWORLD",
+        "subheading": "",
+        "color_scheme": "scheme-1",
+        "padding_top": 48,
+        "padding_bottom": 48
+      }
+    },
+    "fw_newsletter": {
+      "type": "fw-newsletter",
+      "settings": {
+        "heading": "Stay connected",
+        "subheading": "Subscribe for new arrivals and quiet updates.",
+        "placeholder": "Email address",
+        "button_label": "Subscribe",
+        "success_message": "Thank you for subscribing.",
+        "color_scheme": "scheme-2",
+        "padding_top": 48,
+        "padding_bottom": 64
+      }
+    }
+  },
+  "order": [
+    "fw_hero",
+    "fw_shop_by_category",
+    "fw_best_sellers",
+    "fw_shop_by_age",
+    "fw_flash_sale",
+    "fw_video_reels",
+    "fw_trending",
+    "fw_new_arrivals",
+    "fw_premium",
+    "fw_explore_more",
+    "fw_why",
+    "fw_newsletter"
+  ]
+}

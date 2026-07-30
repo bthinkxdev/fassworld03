@@ -1,0 +1,52 @@
+{%- doc -%}
+  FASWORLD header actions — FW account + FW cart trigger.
+  Account polish via fw-account / fw-account-actions; cart via fw-cart-trigger.
+{%- enddoc -%}
+
+<header-actions class="fw-header-actions">
+  {%- if shop.customer_accounts_enabled -%}
+    <div class="fw-account">
+      <script src="{{ 'dialog.js' | asset_url }}" type="module"></script>
+
+      <anchored-popover-component
+        data-close-on-resize="true"
+        class="account-popover mobile:hidden"
+      >
+        {% render 'account-button' with 'account-popover' as popover_id %}
+        <div
+          class="account-popover__panel details-content color-{{ settings.popover_color_scheme }}"
+          id="account-popover"
+          popover="auto"
+          ref="popover"
+        >
+          {% render 'fw-account-actions' %}
+        </div>
+      </anchored-popover-component>
+
+      <dialog-component class="account-drawer">
+        {% render 'account-button', attributes: 'on:click="/showDialog"' %}
+        <dialog
+          ref="dialog"
+          class="color-{{ settings.popover_color_scheme }} dialog-modal dialog-drawer account-drawer__dialog"
+          scroll-lock
+          aria-labelledby="account-drawer-heading"
+        >
+          <button
+            ref="closeButton"
+            on:click="/closeDialog"
+            class="button button-unstyled close-button account-drawer__close-button"
+            aria-label="{{ 'actions.close_dialog' | t }}"
+            autofocus
+          >
+            <span class="svg-wrapper" aria-hidden="true">
+              {{- 'icon-close.svg' | inline_asset_content -}}
+            </span>
+          </button>
+          {% render 'fw-account-actions' %}
+        </dialog>
+      </dialog-component>
+    </div>
+  {%- endif -%}
+
+  {% render 'fw-cart-trigger' %}
+</header-actions>

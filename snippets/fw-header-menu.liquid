@@ -1,0 +1,214 @@
+{%- doc -%}
+  FASWORLD header navigation tree from a linklist.
+  Desktop: clickable parent + mega panel. Mobile: nested accordion drill-down.
+  @param {object} menu - linklist
+  @param {string} variant - desktop | mobile
+{%- enddoc -%}
+
+{%- if menu != blank -%}
+  {%- if variant == 'mobile' -%}
+    <ul class="fw-header-menu fw-header-menu--mobile" role="list">
+      {%- for link in menu.links -%}
+        <li class="fw-header-menu__item">
+          {%- if link.links != blank -%}
+            <details class="fw-header-menu__details">
+              <summary class="fw-header-menu__summary">
+                <span>{{ link.title | escape }}</span>
+                <span class="fw-header-menu__chevron" aria-hidden="true"></span>
+              </summary>
+              <ul class="fw-header-menu__sublist" role="list">
+                {%- unless link.url == blank or link.url == '#' -%}
+                  <li>
+                    <a class="fw-header-menu__link fw-header-menu__link--parent" href="{{ link.url }}">
+                      Shop all {{ link.title | escape }}
+                    </a>
+                  </li>
+                {%- endunless -%}
+                {%- for child in link.links -%}
+                  <li>
+                    {%- if child.links != blank -%}
+                      <details class="fw-header-menu__details fw-header-menu__details--nested">
+                        <summary class="fw-header-menu__summary fw-header-menu__summary--nested">
+                          <span>{{ child.title | escape }}</span>
+                          <span class="fw-header-menu__chevron" aria-hidden="true"></span>
+                        </summary>
+                        <ul class="fw-header-menu__sublist fw-header-menu__sublist--deep" role="list">
+                          {%- unless child.url == blank or child.url == '#' -%}
+                            <li>
+                              <a class="fw-header-menu__link fw-header-menu__link--parent" href="{{ child.url }}">
+                                Shop all {{ child.title | escape }}
+                              </a>
+                            </li>
+                          {%- endunless -%}
+                          {%- for grandchild in child.links -%}
+                            <li>
+                              <a class="fw-header-menu__link" href="{{ grandchild.url }}">
+                                {{- grandchild.title | escape -}}
+                              </a>
+                            </li>
+                          {%- endfor -%}
+                        </ul>
+                      </details>
+                    {%- else -%}
+                      <a class="fw-header-menu__link" href="{{ child.url }}">{{ child.title | escape }}</a>
+                    {%- endif -%}
+                  </li>
+                {%- endfor -%}
+              </ul>
+            </details>
+          {%- else -%}
+            <a
+              class="fw-header-menu__link fw-header-menu__link--top{% if link.current %} is-active{% endif %}"
+              href="{{ link.url }}"
+              {% if link.current %}aria-current="page"{% endif %}
+            >
+              {{- link.title | escape -}}
+            </a>
+          {%- endif -%}
+        </li>
+      {%- endfor -%}
+    </ul>
+  {%- else -%}
+    <ul class="fw-header-menu fw-header-menu--desktop" role="list">
+      {%- for link in menu.links -%}
+        <li class="fw-header-menu__item{% if link.links != blank %} fw-header-menu__item--has-mega{% endif %}">
+          {%- if link.links != blank -%}
+            {%- assign panel_id = 'fw-mega-' | append: forloop.index -%}
+            {%- assign has_deep = false -%}
+            {%- for child in link.links -%}
+              {%- if child.links != blank -%}
+                {%- assign has_deep = true -%}
+                {%- break -%}
+              {%- endif -%}
+            {%- endfor -%}
+
+            <div class="fw-header-menu__parent" data-fw-mega-parent>
+              {%- if link.url != blank and link.url != '#' -%}
+                <a
+                  class="fw-header-menu__link fw-header-menu__link--parent-top{% if link.current %} is-active{% endif %}"
+                  href="{{ link.url }}"
+                  {% if link.current %}aria-current="page"{% endif %}
+                >
+                  {{- link.title | escape -}}
+                </a>
+              {%- else -%}
+                <span class="fw-header-menu__link fw-header-menu__link--parent-top">
+                  {{- link.title | escape -}}
+                </span>
+              {%- endif -%}
+              <button
+                type="button"
+                class="fw-header-menu__trigger"
+                data-fw-mega-trigger
+                aria-expanded="false"
+                aria-controls="{{ panel_id }}"
+                aria-label="{{ link.title | escape }} menu"
+              >
+                <span class="fw-header-menu__trigger-chevron" aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <div
+              class="fw-header__mega{% if has_deep %} fw-header__mega--columns{% else %} fw-header__mega--grid{% endif %}"
+              id="{{ panel_id }}"
+              data-fw-mega-panel
+              hidden
+              inert
+            >
+              <div class="fw-header__mega-inner">
+                {%- unless link.url == blank or link.url == '#' -%}
+                  <div class="fw-header__mega-shop-all">
+                    <a class="fw-header__mega-shop-all-link" href="{{ link.url }}">
+                      Shop all {{ link.title | escape }}
+                    </a>
+                  </div>
+                {%- endunless -%}
+
+                {%- if has_deep -%}
+                  <div class="fw-header__mega-cols">
+                    {%- for child in link.links -%}
+                      {%- liquid
+                        assign child_collection = child.object
+                        assign child_image = nil
+                        if child.type == 'collection_link' and child_collection != blank
+                          assign child_image = child_collection.featured_image
+                        endif
+                      -%}
+                      <div class="fw-header__mega-col">
+                        <a class="fw-header__mega-heading" href="{{ child.url }}">
+                          {%- if child_image != blank -%}
+                            <span class="fw-header__mega-heading-media">
+                              {{
+                                child_image
+                                | image_url: width: 160
+                                | image_tag:
+                                  loading: 'lazy',
+                                  widths: '80, 120, 160',
+                                  sizes: '48px',
+                                  alt: child.title,
+                                  class: 'fw-header__mega-heading-img'
+                              }}
+                            </span>
+                          {%- endif -%}
+                          <span class="fw-header__mega-heading-text">{{ child.title | escape }}</span>
+                        </a>
+                        {%- if child.links != blank -%}
+                          <ul class="fw-header__mega-links" role="list">
+                            {%- for grandchild in child.links -%}
+                              <li>
+                                <a href="{{ grandchild.url }}">{{ grandchild.title | escape }}</a>
+                              </li>
+                            {%- endfor -%}
+                          </ul>
+                        {%- endif -%}
+                      </div>
+                    {%- endfor -%}
+                  </div>
+                {%- else -%}
+                  <ul class="fw-header__mega-grid" role="list">
+                    {%- for child in link.links -%}
+                      {%- liquid
+                        assign child_collection = child.object
+                        assign child_image = nil
+                        if child.type == 'collection_link' and child_collection != blank
+                          assign child_image = child_collection.featured_image
+                        endif
+                      -%}
+                      <li>
+                        <a class="fw-header__mega-card" href="{{ child.url }}">
+                          {%- if child_image != blank -%}
+                            <span class="fw-header__mega-card-media">
+                              {{
+                                child_image
+                                | image_url: width: 240
+                                | image_tag:
+                                  loading: 'lazy',
+                                  widths: '120, 180, 240',
+                                  sizes: '72px',
+                                  alt: child.title,
+                                  class: 'fw-header__mega-card-img'
+                              }}
+                            </span>
+                          {%- endif -%}
+                          <span class="fw-header__mega-card-title">{{ child.title | escape }}</span>
+                        </a>
+                      </li>
+                    {%- endfor -%}
+                  </ul>
+                {%- endif -%}
+              </div>
+            </div>
+          {%- else -%}
+            <a
+              class="fw-header-menu__link{% if link.current %} is-active{% endif %}"
+              href="{{ link.url }}"
+              {% if link.current %}aria-current="page"{% endif %}
+            >
+              {{- link.title | escape -}}
+            </a>
+          {%- endif -%}
+        </li>
+      {%- endfor -%}
+    </ul>
+  {%- endif -%}
+{%- endif -%}

@@ -1,0 +1,106 @@
+{{ 'fw-search.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'fw-search.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign exciting = collections['search']
+-%}
+{%- comment -%}
+  Exciting Products uses the collection with handle `search`.
+  Set that collection’s sort order to “Date, new to old” for latest 10.
+{%- endcomment -%}
+
+<dialog
+  id="fw-search-modal"
+  class="fw-search"
+  data-fw-search
+  aria-labelledby="fw-search-heading"
+>
+  <div class="fw-search__sheet">
+    <div class="fw-search__top">
+      <h2 id="fw-search-heading" class="visually-hidden">Search</h2>
+      <form class="fw-search__form" action="{{ routes.search_url }}" method="get" role="search" data-fw-search-form>
+        <span class="fw-search__icon svg-wrapper" aria-hidden="true">
+          {{ 'icon-search.svg' | inline_asset_content }}
+        </span>
+        <label class="visually-hidden" for="fw-search-input">Search</label>
+        <input
+          id="fw-search-input"
+          class="fw-search__input"
+          type="search"
+          name="q"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder="{{ 'content.search_input_placeholder' | t }}"
+          data-fw-search-input
+        >
+        <input type="hidden" name="options[prefix]" value="last">
+        <button type="button" class="fw-search__clear" data-fw-search-clear hidden>Clear</button>
+      </form>
+      <button type="button" class="fw-search__close" data-fw-search-close aria-label="{{ 'accessibility.close_dialog' | t }}">
+        <span class="svg-wrapper" aria-hidden="true">
+          {{ 'icon-close.svg' | inline_asset_content }}
+        </span>
+      </button>
+    </div>
+
+    <div class="fw-search__loader" data-fw-search-loader hidden aria-live="polite">
+      <span class="fw-search__spinner" aria-hidden="true"></span>
+      <span>Searching…</span>
+    </div>
+
+    <div class="fw-search__body" data-fw-search-body>
+      <div class="fw-search__panel" data-fw-search-empty>
+        <section class="fw-search__group" data-fw-search-recent hidden>
+          <div class="fw-search__group-head">
+            <h3 class="fw-search__group-title">Recently searched</h3>
+            <button type="button" class="fw-search__text-btn" data-fw-search-clear-recent>Clear</button>
+          </div>
+          <ul class="fw-search__chips" data-fw-search-recent-list role="list"></ul>
+        </section>
+
+        <section class="fw-search__group" data-fw-search-viewed hidden>
+          <div class="fw-search__group-head">
+            <h3 class="fw-search__group-title">Recently viewed</h3>
+            <button type="button" class="fw-search__text-btn" data-fw-search-clear-viewed>Clear</button>
+          </div>
+          <ul class="fw-search__results fw-search__results--compact" data-fw-search-viewed-list role="list"></ul>
+        </section>
+
+        {%- if exciting != blank and exciting.products_count > 0 -%}
+          <div class="fw-search__group" data-fw-search-exciting>
+            {% render 'fw-product-rail',
+              collection: exciting,
+              limit: 10,
+              heading: 'Exciting Products',
+              layout: 'row'
+            %}
+          </div>
+        {%- endif -%}
+
+        <p class="fw-search__hint" data-fw-search-hint>Search products, collections, and more.</p>
+      </div>
+
+      <div class="fw-search__panel fw-search__panel--results" data-fw-search-results hidden>
+        <div class="fw-search__status" data-fw-search-status hidden></div>
+        <section class="fw-search__group" data-fw-search-queries hidden>
+          <h3 class="fw-search__group-title">Suggestions</h3>
+          <ul class="fw-search__chips" data-fw-search-query-list role="list"></ul>
+        </section>
+        <section class="fw-search__group" data-fw-search-products hidden>
+          <h3 class="fw-search__group-title">Products</h3>
+          <ul class="fw-search__results" data-fw-search-product-list role="list"></ul>
+        </section>
+        <section class="fw-search__group" data-fw-search-collections hidden>
+          <h3 class="fw-search__group-title">Collections</h3>
+          <ul class="fw-search__results fw-search__results--rows" data-fw-search-collection-list role="list"></ul>
+        </section>
+      </div>
+    </div>
+
+    <div class="fw-search__footer" data-fw-search-footer hidden>
+      <a class="fw-search__view-all" href="{{ routes.search_url }}" data-fw-search-view-all>View all results</a>
+    </div>
+  </div>
+</dialog>

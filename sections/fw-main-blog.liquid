@@ -1,0 +1,130 @@
+{{ 'fw-content.css' | asset_url | stylesheet_tag }}
+
+<section
+  class="fw-page fw-page--wide fw-blog color-{{ section.settings.color_scheme }}"
+  style="padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;"
+>
+  <div class="fw-page__inner">
+    <header class="fw-blog__header">
+      <h1 class="fw-page__title">{{ blog.title | escape }}</h1>
+    </header>
+
+    {%- paginate blog.articles by section.settings.posts_per_page -%}
+      {%- if blog.articles.size > 0 -%}
+        <ul class="fw-blog__grid">
+          {%- for article in blog.articles -%}
+            <li class="fw-blog__card">
+              <a class="fw-blog__card-link" href="{{ article.url }}">
+                {%- if article.image -%}
+                  {%- liquid
+                    assign card_alt = article.image.alt | default: article.title
+                  -%}
+                  <div class="fw-blog__media">
+                    {{
+                      article.image
+                      | image_url: width: 1200
+                      | image_tag:
+                        widths: '400, 600, 800, 1200',
+                        sizes: '(min-width: 990px) 30vw, (min-width: 750px) 45vw, 100vw',
+                        loading: 'lazy',
+                        alt: card_alt
+                    }}
+                  </div>
+                {%- endif -%}
+                <div class="fw-blog__body">
+                  {%- if section.settings.show_date -%}
+                    <p class="fw-blog__meta">
+                      {{ article.published_at | time_tag: format: 'date' }}
+                    </p>
+                  {%- endif -%}
+                  <h2 class="fw-blog__title">{{ article.title | escape }}</h2>
+                  {%- if section.settings.show_excerpt and article.excerpt_or_content != blank -%}
+                    <p class="fw-blog__excerpt">
+                      {{ article.excerpt_or_content | strip_html | truncate: 120 }}
+                    </p>
+                  {%- endif -%}
+                </div>
+              </a>
+            </li>
+          {%- endfor -%}
+        </ul>
+
+        {%- if paginate.pages > 1 -%}
+          <nav class="fw-blog__pagination" aria-label="Pagination">
+            {{ paginate | default_pagination }}
+          </nav>
+        {%- endif -%}
+      {%- else -%}
+        <p class="fw-blog__empty">{{ section.settings.empty_text | escape }}</p>
+      {%- endif -%}
+    {%- endpaginate -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "FW Blog",
+  "tag": "section",
+  "class": "fw-main-blog-section",
+  "settings": [
+    {
+      "type": "range",
+      "id": "posts_per_page",
+      "label": "Posts per page",
+      "min": 3,
+      "max": 24,
+      "step": 3,
+      "default": 9
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "Show date",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_excerpt",
+      "label": "Show excerpt",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "empty_text",
+      "label": "Empty message",
+      "default": "No posts yet."
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    }
+  ],
+  "presets": [
+    {
+      "name": "FW Blog"
+    }
+  ]
+}
+{% endschema %}

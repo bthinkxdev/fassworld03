@@ -1,0 +1,20 @@
+{%- doc -%}
+  Always-visible navbar search field. Opens/focuses fw-search modal.
+{%- enddoc -%}
+
+<button
+  type="button"
+  class="fw-header__search-field"
+  data-fw-search-open
+  aria-label="{{ 'accessibility.search' | t | default: 'Search' }}"
+  aria-haspopup="dialog"
+  aria-controls="fw-search-modal"
+>
+  <span class="fw-header__search-field-icon svg-wrapper" aria-hidden="true">
+    {{ 'icon-search.svg' | inline_asset_content }}
+  </span>
+  <span class="fw-header__search-field-label">
+    {{ 'content.search_input_placeholder' | t | default: 'Search products' }}
+  </span>
+  <kbd class="fw-header__search-field-kbd" aria-hidden="true">⌘K</kbd>
+</button>

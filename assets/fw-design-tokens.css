@@ -1,0 +1,93 @@
+/**
+ * FASWORLD design tokens — single source of truth
+ * Premium · Minimal · Soft & Playful · Mobile First
+ * Apple restraint · LEGO clarity · conversion-focused accents
+ */
+
+:root {
+  /* Spacing scale (mobile-first) */
+  --fw-space-1: 0.25rem;
+  --fw-space-2: 0.5rem;
+  --fw-space-3: 0.75rem;
+  --fw-space-4: 1rem;
+  --fw-space-5: 1.5rem;
+  --fw-space-6: 2rem;
+  --fw-space-7: 3rem;
+  --fw-space-8: 4rem;
+  --fw-space-9: 6rem;
+
+  /* Surfaces — white dominates */
+  --fw-bg: #ffffff;
+  --fw-bg-soft: #fafaf8;
+  --fw-border: #eaeaea;
+
+  /* Ink */
+  --fw-text: #1f2937;
+  --fw-text-heading: var(--fw-text);
+  --fw-text-muted: #6b7280;
+
+  /* Primary — CTAs, active states (≤5% of UI) */
+  --fw-primary: #5b8def;
+  --fw-primary-hover: #3e6fd9;
+  --fw-primary-soft: color-mix(in srgb, var(--fw-primary) 18%, transparent);
+  --fw-primary-on: #ffffff;
+
+  /* Rare accents — badges, category chips, ratings (≤5% combined) */
+  --fw-accent-yellow: #ffe58a;
+  --fw-accent-coral: #ffb8a6;
+  --fw-accent-mint: #bfe7d1;
+  --fw-price-sale: #c45c4a;
+
+  /* Soft fills derived from primary */
+  --fw-surface-tint: color-mix(in srgb, var(--fw-primary) 8%, var(--fw-bg));
+  --fw-surface-tint-strong: color-mix(in srgb, var(--fw-primary) 14%, var(--fw-bg));
+
+  /* Radii */
+  --fw-radius-xs: 0.25rem;
+  --fw-radius-sm: 0.5rem;
+  --fw-radius-md: 0.75rem;
+  --fw-radius-lg: 0.875rem;
+  --fw-radius-btn: 14px;
+  --fw-radius-card: 24px;
+  --fw-radius-pill: 999px;
+  --fw-radius-product: 0;
+
+  /* Elevation — soft only */
+  --fw-shadow-card: 0 10px 30px rgba(0, 0, 0, 0.04);
+  --fw-shadow-card-hover: 0 14px 36px rgba(0, 0, 0, 0.06);
+
+  /* Typography — Manrope via Theme Editor, Poppins fallback */
+  --fw-font-body: var(--font-body--family), 'Poppins', sans-serif;
+  --fw-font-heading: var(--font-heading--family), 'Poppins', sans-serif;
+
+  /* Motion — ≤300ms, opacity/transform only */
+  --fw-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --fw-duration-fast: 150ms;
+  --fw-duration: 250ms;
+  --fw-duration-slow: 300ms;
+  --fw-hover-scale: 1.02;
+
+  /* Focus */
+  --fw-focus-ring: 0 0 0 2px var(--fw-bg), 0 0 0 4px var(--fw-primary);
+
+  /* Sticky chrome offset — live height of visible sticky header (0 when hidden) */
+  --fw-sticky-offset: var(--header-height, 4.5rem);
+
+  /* Shared card / collection label type (mobile-first) */
+  --fw-label-size: 0.75rem;
+  --fw-label-tracking: 0.01em;
+}
+
+@media screen and (min-width: 750px) {
+  :root {
+    --fw-label-size: 0.875rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --fw-duration-fast: 0ms;
+    --fw-duration: 0ms;
+    --fw-duration-slow: 0ms;
+  }
+}

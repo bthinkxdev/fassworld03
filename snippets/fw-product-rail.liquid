@@ -1,0 +1,31 @@
+{%- doc -%}
+  Compact product rail for search modal / menu.
+  @param {object} collection
+  @param {number} [limit]
+  @param {string} [heading]
+  @param {string} [layout] - row | grid2
+  @param {boolean} [compact]
+{%- enddoc -%}
+
+{%- liquid
+  assign show_limit = limit | default: 10
+  assign rail_layout = layout | default: 'row'
+  assign is_compact = compact | default: false
+-%}
+
+{%- if collection != blank and collection.products_count > 0 -%}
+  <section
+    class="fw-product-rail fw-product-rail--{{ rail_layout }}{% if is_compact %} fw-product-rail--compact{% endif %}"
+  >
+    {%- if heading != blank -%}
+      <h3 class="fw-product-rail__title">{{ heading | escape }}</h3>
+    {%- endif -%}
+    <ul class="fw-product-rail__track" role="list" data-fw-rail-track>
+      {%- for product in collection.products limit: show_limit -%}
+        <li class="fw-product-rail__item">
+          {% render 'fw-product-card', product: product %}
+        </li>
+      {%- endfor -%}
+    </ul>
+  </section>
+{%- endif -%}

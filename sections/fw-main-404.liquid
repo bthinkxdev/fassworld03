@@ -1,0 +1,76 @@
+{{ 'fw-content.css' | asset_url | stylesheet_tag }}
+
+<section
+  class="fw-page fw-404 color-{{ section.settings.color_scheme }}"
+  style="padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;"
+>
+  <div class="fw-page__inner">
+    <p class="fw-404__code">404</p>
+    <h1 class="fw-404__title">{{ section.settings.heading | escape }}</h1>
+    {%- if section.settings.text != blank -%}
+      <p class="fw-404__text">{{ section.settings.text | escape }}</p>
+    {%- endif -%}
+    <a class="fw-404__cta" href="{{ routes.root_url }}">
+      {{ section.settings.button_label | escape }}
+    </a>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "FW 404",
+  "tag": "section",
+  "class": "fw-main-404-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Page not found"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Note",
+      "default": "The link may be incorrect, or the page has been removed."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Home link label",
+      "default": "Back home"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    }
+  ],
+  "presets": [
+    {
+      "name": "FW 404"
+    }
+  ]
+}
+{% endschema %}

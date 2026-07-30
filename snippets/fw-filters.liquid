@@ -1,0 +1,277 @@
+{%- doc -%}
+  Sticky horizontal filter + sort bar for collection / search.
+  Uses Shopify storefront filters: list, boolean, price_range.
+  @param {object} results - collection or search
+  @param {string} [form_id]
+  @param {string} [sort_by]
+  @param {number} [results_count]
+  @param {boolean} [show_count] - Show count inside filter bar (default true)
+{%- enddoc -%}
+
+{%- liquid
+  assign filter_form_id = form_id | default: 'fw-filters'
+  assign show_results_count = true
+  if show_count == false
+    assign show_results_count = false
+  endif
+  assign has_filters = false
+  if results.filters != blank and results.filters.size > 0
+    assign has_filters = true
+  endif
+
+  assign active_values = 0
+  if has_filters
+    for filter in results.filters
+      for value in filter.active_values
+        assign active_values = active_values | plus: 1
+      endfor
+      if filter.type == 'price_range'
+        if filter.min_value.value != blank or filter.max_value.value != blank
+          assign active_values = active_values | plus: 1
+        endif
+      endif
+    endfor
+  endif
+
+  assign show_count_value = results_count
+  if show_count_value == blank
+    if results.products_count != blank
+      assign show_count_value = results.products_count
+    elsif results.results_count != blank
+      assign show_count_value = results.results_count
+    endif
+  endif
+
+  assign sort_options = results.sort_options
+  assign action_url = results.url | default: request.path
+
+  assign clear_url = action_url
+  if results.terms != blank
+    assign encoded_terms = results.terms | url_encode
+    assign clear_url = routes.search_url | append: '?q=' | append: encoded_terms | append: '&type=product'
+  endif
+-%}
+
+<script src="{{ 'fw-filters.js' | asset_url }}" defer></script>
+
+<div class="fw-filterbar" data-fw-filterbar>
+  <div class="fw-filterbar__inner">
+    {%- if show_results_count and show_count_value != blank -%}
+      <p class="fw-filterbar__count">
+        {{ show_count_value }}
+        {%- if show_count_value == 1 -%}
+          result
+        {%- else -%}
+          results
+        {%- endif -%}
+      </p>
+    {%- endif -%}
+
+    <div class="fw-filterbar__tools" role="toolbar" aria-label="Filters and sort">
+      {%- if has_filters -%}
+        {%- for filter in results.filters -%}
+          {%- liquid
+            assign filter_active = 0
+            for value in filter.active_values
+              assign filter_active = filter_active | plus: 1
+            endfor
+            if filter.type == 'price_range'
+              if filter.min_value.value != blank or filter.max_value.value != blank
+                assign filter_active = filter_active | plus: 1
+              endif
+            endif
+          -%}
+          <details class="fw-filterbar__facet">
+            <summary class="fw-filterbar__chip{% if filter_active > 0 %} is-active{% endif %}">
+              <span>{{ filter.label | escape }}</span>
+              {%- if filter_active > 0 -%}
+                <span class="fw-filterbar__chip-badge">{{ filter_active }}</span>
+              {%- endif -%}
+              <span class="fw-filterbar__chip-chevron" aria-hidden="true"></span>
+            </summary>
+
+            <div class="fw-filterbar__panel">
+              <form method="get" action="{{ action_url }}" class="fw-filterbar__form">
+                {%- if sort_by != blank -%}
+                  <input type="hidden" name="sort_by" value="{{ sort_by | escape }}">
+                {%- endif -%}
+                {%- if results.terms != blank -%}
+                  <input type="hidden" name="q" value="{{ results.terms | escape }}">
+                  <input type="hidden" name="type" value="product">
+                {%- endif -%}
+
+                {%- for other in results.filters -%}
+                  {%- unless other.param_name == filter.param_name -%}
+                    {%- for value in other.active_values -%}
+                      <input type="hidden" name="{{ value.param_name }}" value="{{ value.value }}">
+                    {%- endfor -%}
+                    {%- if other.type == 'price_range' -%}
+                      {%- if other.min_value.value != blank -%}
+                        <input
+                          type="hidden"
+                          name="{{ other.min_value.param_name }}"
+                          value="{{ other.min_value.value | money_without_currency }}"
+                        >
+                      {%- endif -%}
+                      {%- if other.max_value.value != blank -%}
+                        <input
+                          type="hidden"
+                          name="{{ other.max_value.param_name }}"
+                          value="{{ other.max_value.value | money_without_currency }}"
+                        >
+                      {%- endif -%}
+                    {%- endif -%}
+                  {%- endunless -%}
+                {%- endfor -%}
+
+                {%- case filter.type -%}
+                  {%- when 'list', 'boolean' -%}
+                    <ul class="fw-filterbar__options" role="list">
+                      {%- for value in filter.values -%}
+                        <li>
+                          <label class="fw-filterbar__option{% if value.count == 0 and value.active == false %} is-disabled{% endif %}">
+                            <input
+                              type="checkbox"
+                              name="{{ value.param_name }}"
+                              value="{{ value.value }}"
+                              {% if value.active %}checked{% endif %}
+                              {% if value.count == 0 and value.active == false %}disabled{% endif %}
+                              onchange="this.form.submit()"
+                            >
+                            <span>{{ value.label | escape }}</span>
+                            <span class="fw-filterbar__option-count">{{ value.count }}</span>
+                          </label>
+                        </li>
+                      {%- endfor -%}
+                    </ul>
+                  {%- when 'price_range' -%}
+                    <div class="fw-filterbar__price">
+                      <label class="visually-hidden" for="{{ filter_form_id }}-{{ filter.param_name | handle }}-min">
+                        Min price
+                      </label>
+                      <input
+                        id="{{ filter_form_id }}-{{ filter.param_name | handle }}-min"
+                        type="text"
+                        name="{{ filter.min_value.param_name }}"
+                        {% if filter.min_value.value != blank %}
+                          value="{{ filter.min_value.value | money_without_currency }}"
+                        {% endif %}
+                        placeholder="0"
+                        inputmode="decimal"
+                        autocomplete="off"
+                        aria-label="Min price"
+                      >
+                      <span aria-hidden="true">–</span>
+                      <label class="visually-hidden" for="{{ filter_form_id }}-{{ filter.param_name | handle }}-max">
+                        Max price
+                      </label>
+                      <input
+                        id="{{ filter_form_id }}-{{ filter.param_name | handle }}-max"
+                        type="text"
+                        name="{{ filter.max_value.param_name }}"
+                        {% if filter.max_value.value != blank %}
+                          value="{{ filter.max_value.value | money_without_currency }}"
+                        {% endif %}
+                        placeholder="{{ filter.range_max | money_without_currency }}"
+                        inputmode="decimal"
+                        autocomplete="off"
+                        aria-label="Max price"
+                      >
+                      <button type="submit" class="fw-btn fw-btn--ghost">Apply</button>
+                    </div>
+                {%- endcase -%}
+              </form>
+            </div>
+          </details>
+        {%- endfor -%}
+      {%- endif -%}
+
+      {%- if sort_options != blank and sort_options.size > 0 -%}
+        {%- liquid
+          assign current_sort_name = 'Sort'
+          for option in sort_options
+            if option.value == sort_by
+              assign current_sort_name = option.name
+              break
+            endif
+          endfor
+        -%}
+        <details class="fw-filterbar__facet fw-filterbar__sort">
+          <summary class="fw-filterbar__chip">
+            <span>{{ current_sort_name | escape }}</span>
+            <span class="fw-filterbar__chip-chevron" aria-hidden="true"></span>
+          </summary>
+          <div class="fw-filterbar__panel">
+            <form method="get" action="{{ action_url }}" class="fw-filterbar__form">
+              {%- if results.terms != blank -%}
+                <input type="hidden" name="q" value="{{ results.terms | escape }}">
+                <input type="hidden" name="type" value="product">
+              {%- endif -%}
+              {%- if has_filters -%}
+                {%- for filter in results.filters -%}
+                  {%- for value in filter.active_values -%}
+                    <input type="hidden" name="{{ value.param_name }}" value="{{ value.value }}">
+                  {%- endfor -%}
+                  {%- if filter.type == 'price_range' -%}
+                    {%- if filter.min_value.value != blank -%}
+                      <input
+                        type="hidden"
+                        name="{{ filter.min_value.param_name }}"
+                        value="{{ filter.min_value.value | money_without_currency }}"
+                      >
+                    {%- endif -%}
+                    {%- if filter.max_value.value != blank -%}
+                      <input
+                        type="hidden"
+                        name="{{ filter.max_value.param_name }}"
+                        value="{{ filter.max_value.value | money_without_currency }}"
+                      >
+                    {%- endif -%}
+                  {%- endif -%}
+                {%- endfor -%}
+              {%- endif -%}
+              <ul class="fw-filterbar__options" role="list">
+                {%- for option in sort_options -%}
+                  <li>
+                    <label class="fw-filterbar__option">
+                      <input
+                        type="radio"
+                        name="sort_by"
+                        value="{{ option.value }}"
+                        {% if option.value == sort_by %}checked{% endif %}
+                        onchange="this.form.submit()"
+                      >
+                      <span>{{ option.name | escape }}</span>
+                    </label>
+                  </li>
+                {%- endfor -%}
+              </ul>
+            </form>
+          </div>
+        </details>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {%- if active_values > 0 -%}
+    <div class="fw-filterbar__active">
+      {%- for filter in results.filters -%}
+        {%- for value in filter.active_values -%}
+          <a class="fw-filterbar__pill" href="{{ value.url_to_remove }}">
+            {{ value.label | escape }}
+            <span aria-hidden="true">×</span>
+          </a>
+        {%- endfor -%}
+        {%- if filter.type == 'price_range' -%}
+          {%- if filter.min_value.value != blank or filter.max_value.value != blank -%}
+            <a class="fw-filterbar__pill" href="{{ filter.url_to_remove }}">
+              {{ filter.label | escape }}
+              <span aria-hidden="true">×</span>
+            </a>
+          {%- endif -%}
+        {%- endif -%}
+      {%- endfor -%}
+      <a class="fw-filterbar__clear" href="{{ clear_url }}">Clear</a>
+    </div>
+  {%- endif -%}
+</div>

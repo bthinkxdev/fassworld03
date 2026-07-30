@@ -1,0 +1,161 @@
+{% comment %}
+  Shopify Checkout is hosted (not theme CSS). Match brand in Admin → Settings → Checkout → Branding
+  (accent #5B8DEF, white/soft surfaces, Manrope). This section styles the theme /cart page.
+{% endcomment %}
+{%- liquid
+  assign item_count = cart.item_count
+-%}
+
+<section
+  class="fw-page fw-cart-page color-{{ section.settings.color_scheme }}"
+  style="padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;"
+  data-fw-cart-page
+>
+  <div class="fw-page__inner">
+    <header class="fw-page__header">
+      <h1 class="fw-page__title">Cart</h1>
+    </header>
+
+    {%- if cart == empty or item_count == 0 -%}
+      <div class="fw-empty">
+        <h2 class="fw-empty__title">Your cart is empty</h2>
+        <p class="fw-empty__text">Browse the store and add something you love.</p>
+        <p>
+          <a class="fw-btn" href="{{ routes.all_products_collection_url }}">Continue shopping</a>
+        </p>
+      </div>
+    {%- else -%}
+      <div class="fw-cart">
+        <ul class="fw-cart-lines" role="list" data-fw-cart-lines>
+          {%- for item in cart.items -%}
+            <li class="fw-cart-line" data-fw-cart-line data-key="{{ item.key }}">
+              <div class="fw-cart-line__media">
+                {%- if item.image != blank -%}
+                  {{
+                    item.image
+                    | image_url: width: 240
+                    | image_tag:
+                      widths: '120, 180, 240',
+                      sizes: '5rem',
+                      alt: item.product.title,
+                      loading: 'lazy'
+                  }}
+                {%- else -%}
+                  {{ 'product-1' | placeholder_svg_tag }}
+                {%- endif -%}
+              </div>
+
+              <div class="fw-cart-line__body">
+                <a class="fw-cart-line__title" href="{{ item.url }}">
+                  {{ item.product.title | escape }}
+                </a>
+
+                {%- unless item.product.has_only_default_variant -%}
+                  <p class="fw-cart-line__meta">{{ item.variant.title | escape }}</p>
+                {%- endunless -%}
+
+                <div class="fw-cart-line__row">
+                  <div class="fw-cart-line__qty" data-fw-cart-qty>
+                    <button
+                      type="button"
+                      data-fw-cart-change
+                      data-key="{{ item.key }}"
+                      data-quantity="{{ item.quantity | minus: 1 }}"
+                      aria-label="Decrease quantity"
+                    >
+                      −
+                    </button>
+                    <input
+                      type="number"
+                      value="{{ item.quantity }}"
+                      min="0"
+                      inputmode="numeric"
+                      aria-label="Quantity"
+                      data-fw-cart-change
+                      data-key="{{ item.key }}"
+                    >
+                    <button
+                      type="button"
+                      data-fw-cart-change
+                      data-key="{{ item.key }}"
+                      data-quantity="{{ item.quantity | plus: 1 }}"
+                      aria-label="Increase quantity"
+                    >
+                      +
+                    </button>
+                  </div>
+
+                  <span class="fw-cart-line__price">{{ item.final_line_price | money }}</span>
+                </div>
+
+                <button
+                  type="button"
+                  class="fw-cart-line__remove"
+                  data-fw-cart-change
+                  data-key="{{ item.key }}"
+                  data-quantity="0"
+                >
+                  Remove
+                </button>
+              </div>
+            </li>
+          {%- endfor -%}
+        </ul>
+
+        <aside class="fw-cart-summary">
+          <div class="fw-cart-summary__row fw-cart-summary__row--total">
+            <span>Subtotal</span>
+            <span data-fw-cart-subtotal>{{ cart.total_price | money }}</span>
+          </div>
+          <a class="fw-btn fw-btn--block" href="/checkout">Checkout</a>
+          <a class="fw-btn fw-btn--ghost fw-btn--block" href="{{ routes.all_products_collection_url }}">
+            Continue shopping
+          </a>
+        </aside>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+<script src="{{ 'fw-cart.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "FW Cart",
+  "tag": "section",
+  "class": "fw-cart-section",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 64
+    }
+  ],
+  "presets": [
+    {
+      "name": "FW Cart"
+    }
+  ]
+}
+{% endschema %}

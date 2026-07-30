@@ -1,0 +1,122 @@
+{%- liquid
+  assign products_per_page = section.settings.products_per_page | default: 24
+  assign sort_by = search.sort_by | default: search.default_sort_by
+-%}
+
+<section
+  class="fw-page fw-search-results color-{{ section.settings.color_scheme }}"
+  style="padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;"
+>
+  <div class="fw-page__inner">
+    <header class="fw-page__header fw-page__header--split">
+      <h1 class="fw-page__title">Search results</h1>
+      <p class="fw-page__count">
+        {{ search.results_count }}
+        {%- if search.results_count == 1 -%}
+          result
+        {%- else -%}
+          results
+        {%- endif -%}
+      </p>
+      {%- if search.terms != blank -%}
+        <p class="fw-page__text">
+          Results for “{{ search.terms | escape }}”
+        </p>
+      {%- endif -%}
+    </header>
+
+    {%- paginate search.results by products_per_page -%}
+      {% render 'fw-filters',
+        results: search,
+        form_id: 'fw-search-filters',
+        sort_by: sort_by,
+        results_count: search.results_count,
+        show_count: false
+      %}
+
+      {%- if search.results_count > 0 -%}
+        <ul class="fw-product-grid" role="list">
+          {%- for item in search.results -%}
+            {%- if item.object_type == 'product' -%}
+              <li class="fw-product-grid__item">
+                {% render 'fw-product-card', product: item %}
+              </li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ul>
+
+        {%- if paginate.pages > 1 -%}
+          <nav class="fw-pagination" aria-label="Pagination">
+            {%- if paginate.previous -%}
+              <a href="{{ paginate.previous.url }}">Previous</a>
+            {%- endif -%}
+            {%- if paginate.next -%}
+              <a href="{{ paginate.next.url }}">Next</a>
+            {%- endif -%}
+          </nav>
+        {%- endif -%}
+      {%- else -%}
+        <div class="fw-empty">
+          <h2 class="fw-empty__title">No results</h2>
+          <p class="fw-empty__text">
+            {%- if search.terms != blank -%}
+              Nothing matched “{{ search.terms | escape }}”. Try another search.
+            {%- else -%}
+              Enter a search term to find products.
+            {%- endif -%}
+          </p>
+        </div>
+      {%- endif -%}
+    {%- endpaginate -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "FW Search results",
+  "tag": "section",
+  "class": "fw-search-results-section",
+  "settings": [
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "min": 8,
+      "max": 48,
+      "step": 4,
+      "label": "Results per page",
+      "default": 24
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 64
+    }
+  ],
+  "presets": [
+    {
+      "name": "FW Search results"
+    }
+  ]
+}
+{% endschema %}

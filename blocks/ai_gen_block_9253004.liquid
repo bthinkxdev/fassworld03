@@ -1,0 +1,465 @@
+{% doc %}
+  @prompt
+    Create a hero section with large bold text that has an image mask effect, where product images show through the text letters. The text should read "THE SWIM EDIT" style with customizable content. Include a subtitle area below for descriptive text. Add settings to customize the main heading text, background color, subtitle text, and the image that shows through the letters. The text should be very large, bold, and centered. Include the default subtitle: "We bring you everyday products that are useful, fun, and worth your money. Smart finds, trending gadgets, and little things that make life easier." Make it fully responsive for mobile devices., When scrolling show the background image movement, add option to reduce up and bottom paddings, add to buttons below this section "All Products, 
+    New Arrivals"
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-hero-mask-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    display: block;
+    background-color: {{ block.settings.background_color }};
+    padding-top: {{ block.settings.padding_top }}px;
+    padding-bottom: {{ block.settings.padding_bottom }}px;
+  }
+
+  .ai-hero-mask-container-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 400px;
+  }
+
+  .ai-hero-mask-background-{{ ai_gen_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+  }
+
+  .ai-hero-mask-background-{{ ai_gen_id }} img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.1s ease-out;
+  }
+
+  .ai-hero-mask-content-{{ ai_gen_id }} {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    width: 100%;
+    max-width: 1200px;
+    padding: 0 20px;
+  }
+
+  .ai-hero-mask-heading-{{ ai_gen_id }} {
+    font-size: {{ block.settings.heading_size_desktop }}px;
+    font-weight: 900;
+    line-height: 0.9;
+    margin: 0;
+    text-transform: uppercase;
+    background-image: url('{{ block.settings.mask_image | image_url: width: 2000 }}');
+    background-size: cover;
+    background-position: center;
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    letter-spacing: -0.02em;
+  }
+
+  .ai-hero-mask-subtitle-{{ ai_gen_id }} {
+    margin-top: 30px;
+    font-size: {{ block.settings.subtitle_size }}px;
+    line-height: 1.6;
+    color: {{ block.settings.subtitle_color }};
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .ai-hero-mask-buttons-{{ ai_gen_id }} {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin-top: 30px;
+    flex-wrap: wrap;
+  }
+
+  .ai-hero-mask-button-{{ ai_gen_id }} {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 32px;
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: {{ block.settings.button_border_radius }}px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+
+  .ai-hero-mask-button-primary-{{ ai_gen_id }} {
+    background-color: {{ block.settings.button_primary_bg }};
+    color: {{ block.settings.button_primary_text }};
+    border: 2px solid {{ block.settings.button_primary_bg }};
+  }
+
+  .ai-hero-mask-button-primary-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.button_primary_hover_bg }};
+    border-color: {{ block.settings.button_primary_hover_bg }};
+  }
+
+  .ai-hero-mask-button-secondary-{{ ai_gen_id }} {
+    background-color: {{ block.settings.button_secondary_bg }};
+    color: {{ block.settings.button_secondary_text }};
+    border: 2px solid {{ block.settings.button_secondary_border }};
+  }
+
+  .ai-hero-mask-button-secondary-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.button_secondary_hover_bg }};
+    border-color: {{ block.settings.button_secondary_hover_border }};
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-hero-mask-container-{{ ai_gen_id }} {
+      min-height: 300px;
+    }
+
+    .ai-hero-mask-heading-{{ ai_gen_id }} {
+      font-size: {{ block.settings.heading_size_mobile }}px;
+    }
+
+    .ai-hero-mask-subtitle-{{ ai_gen_id }} {
+      font-size: {{ block.settings.subtitle_size | times: 0.9 }}px;
+      margin-top: 20px;
+    }
+
+    .ai-hero-mask-buttons-{{ ai_gen_id }} {
+      margin-top: 20px;
+    }
+
+    .ai-hero-mask-button-{{ ai_gen_id }} {
+      padding: 12px 24px;
+      font-size: 14px;
+    }
+  }
+{% endstyle %}
+
+<hero-mask-{{ ai_gen_id }} class="ai-hero-mask-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-hero-mask-container-{{ ai_gen_id }}">
+    {% if block.settings.background_image %}
+      <div class="ai-hero-mask-background-{{ ai_gen_id }}">
+        <img
+          src="{{ block.settings.background_image | image_url: width: 2000 }}"
+          alt="{{ block.settings.background_image.alt | escape }}"
+          loading="lazy"
+          width="{{ block.settings.background_image.width }}"
+          height="{{ block.settings.background_image.height }}"
+        >
+      </div>
+    {% endif %}
+
+    <div class="ai-hero-mask-content-{{ ai_gen_id }}">
+      {% if block.settings.heading != blank %}
+        <h1 class="ai-hero-mask-heading-{{ ai_gen_id }}">
+          {{ block.settings.heading }}
+        </h1>
+      {% endif %}
+
+      {% if block.settings.subtitle != blank %}
+        <div class="ai-hero-mask-subtitle-{{ ai_gen_id }}">
+          {{ block.settings.subtitle }}
+        </div>
+      {% endif %}
+
+      <div class="ai-hero-mask-buttons-{{ ai_gen_id }}">
+        {% if block.settings.button_1_text != blank %}
+          <a
+            href="{{ block.settings.button_1_link }}"
+            class="ai-hero-mask-button-{{ ai_gen_id }} ai-hero-mask-button-primary-{{ ai_gen_id }}"
+          >
+            {{ block.settings.button_1_text }}
+          </a>
+        {% endif %}
+
+        {% if block.settings.button_2_text != blank %}
+          <a
+            href="{{ block.settings.button_2_link }}"
+            class="ai-hero-mask-button-{{ ai_gen_id }} ai-hero-mask-button-secondary-{{ ai_gen_id }}"
+          >
+            {{ block.settings.button_2_text }}
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</hero-mask-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class HeroMask{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.parallaxEnabled = {{ block.settings.enable_parallax }};
+      }
+
+      connectedCallback() {
+        if (this.parallaxEnabled) {
+          this.backgroundImage = this.querySelector('.ai-hero-mask-background-{{ ai_gen_id }} img');
+          if (this.backgroundImage) {
+            this.handleScroll = this.handleScroll.bind(this);
+            window.addEventListener('scroll', this.handleScroll);
+            this.handleScroll();
+          }
+        }
+      }
+
+      disconnectedCallback() {
+        if (this.parallaxEnabled && this.backgroundImage) {
+          window.removeEventListener('scroll', this.handleScroll);
+        }
+      }
+
+      handleScroll() {
+        const rect = this.getBoundingClientRect();
+        const scrollPercent = (window.innerHeight - rect.top) / (window.innerHeight + rect.height);
+        
+        if (scrollPercent >= 0 && scrollPercent <= 1) {
+          const translateY = (scrollPercent - 0.5) * 50;
+          this.backgroundImage.style.transform = 'translateY(' + translateY + 'px)';
+        }
+      }
+    }
+
+    customElements.define('hero-mask-{{ ai_gen_id }}', HeroMask{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Hero mask text",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "THE SWIM EDIT"
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "default": "We bring you everyday products that are useful, fun, and worth your money. Smart finds, trending gadgets, and little things that make life easier."
+    },
+    {
+      "type": "header",
+      "content": "Images"
+    },
+    {
+      "type": "image_picker",
+      "id": "mask_image",
+      "label": "Text mask image"
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image",
+      "label": "Background image"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_parallax",
+      "label": "Enable parallax scroll effect",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Button 1"
+    },
+    {
+      "type": "text",
+      "id": "button_1_text",
+      "label": "Text",
+      "default": "All Products"
+    },
+    {
+      "type": "url",
+      "id": "button_1_link",
+      "label": "Link"
+    },
+    {
+      "type": "header",
+      "content": "Button 2"
+    },
+    {
+      "type": "text",
+      "id": "button_2_text",
+      "label": "Text",
+      "default": "New Arrivals"
+    },
+    {
+      "type": "url",
+      "id": "button_2_link",
+      "label": "Link"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 10,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 10,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Desktop width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_desktop",
+      "label": "Heading size desktop",
+      "min": 40,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 120
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "Heading size mobile",
+      "min": 30,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "subtitle_size",
+      "label": "Subtitle size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "subtitle_color",
+      "label": "Subtitle",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Button 1 style"
+    },
+    {
+      "type": "color",
+      "id": "button_primary_bg",
+      "label": "Background",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_primary_text",
+      "label": "Text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_primary_hover_bg",
+      "label": "Hover background",
+      "default": "#333333"
+    },
+    {
+      "type": "header",
+      "content": "Button 2 style"
+    },
+    {
+      "type": "color",
+      "id": "button_secondary_bg",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_secondary_text",
+      "label": "Text",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_secondary_border",
+      "label": "Border",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_secondary_hover_bg",
+      "label": "Hover background",
+      "default": "#f5f5f5"
+    },
+    {
+      "type": "color",
+      "id": "button_secondary_hover_border",
+      "label": "Hover border",
+      "default": "#333333"
+    },
+    {
+      "type": "range",
+      "id": "button_border_radius",
+      "label": "Button border radius",
+      "min": 0,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero mask text"
+    }
+  ]
+}
+{% endschema %}

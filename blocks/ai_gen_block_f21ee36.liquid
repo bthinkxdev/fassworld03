@@ -1,0 +1,1042 @@
+{% doc %}
+  @prompt
+    Create a modern Shopify toy store section called “Summer’s Hottest Picks” with a horizontal sliding carousel layout. The section should display best-selling toys in large rounded product cards with a clean white background and soft shadows. Each card must include:
+    
+    * product image centered
+    * wishlist heart icon
+    * quick view eye icon
+    * large rounded “Add To Cart” button
+    * product name
+    * bold price in QAR
+    * optional “New Arrival” or “Best Seller” badge
+    
+    The slider should automatically move sideways with smooth animation and also support manual left/right navigation arrows and bottom pagination dots.
+    
+    Design style:
+    
+    * premium toy website
+    * colorful but clean
+    * playful modern UI
+    * rounded corners
+    * mobile responsive
+    * suitable for Qatar toy eCommerce store
+    * font style similar to Poppins or Fredoka
+    * bright summer colors with white space
+    * hover animation on product cards
+    * professional Shopify storefront appearance
+    
+    Section title:
+    “Summer’s Hottest Picks”
+    
+    Add a “View All” link beside the title.
+    
+    The carousel should show:
+    
+    * 1 product on mobile
+    * 2 products on tablet
+    * 4 products on desktop
+    
+    Include smooth autoplay slider movement and touch swipe support for mobile users.
+    
+    Style inspiration:
+    modern toy websites, premium kids store, summer toys collection, RC cars, beach toys, inflatable toys, Qatar online toy, Create a compact modern Shopify toy store carousel section called “Summer’s Hottest Picks” with a smaller clean product slider layout. Make the product cards shorter and slimmer so more products fit on screen without excessive height.
+    
+    Requirements:
+    
+    * horizontal auto-sliding carousel
+    * compact rounded product cards
+    * smaller product images with proper spacing
+    * smaller “Add To Cart” button
+    * product name limited to 1–2 lines
+    * bold QAR price
+    * wishlist heart icon
+    * quick view eye icon
+    * left/right navigation arrows
+    * bottom pagination dots
+    
+    Design style:
+    
+    * minimal premium toy website
+    * clean white background
+    * soft shadows
+    * colorful playful accents
+    * mobile responsive
+    * compact spacing and reduced padding
+    * elegant typography using Poppins or Fredoka
+    * optimized for Shopify storefront
+    
+    Layout:
+    
+    * 2 products visible on mobile
+    * 3 products on tablet
+    * 5 products on desktop
+    
+    The section should look lightweight, modern, and space-saving while still visually attractive for a Qatar toy eCommerce website., i want mobile viwe card this is big size, i want total size 1 prodect  hight  5 cm widthe 3 cm , There is a huge gap between its price and the option called "Add to Card". It should be removed.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-compact-picks-{{ ai_gen_id }} {
+    display: block;
+    width: 100%;
+    padding: 40px 20px;
+    background-color: {{ block.settings.background_color }};
+  }
+
+  .ai-compact-picks-container-{{ ai_gen_id }} {
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .ai-compact-picks-header-{{ ai_gen_id }} {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .ai-compact-picks-title-{{ ai_gen_id }} {
+    font-family: {{ block.settings.title_font.family }}, {{ block.settings.title_font.fallback_families }};
+    font-weight: {{ block.settings.title_font.weight }};
+    font-size: {{ block.settings.title_size }}px;
+    color: {{ block.settings.title_color }};
+    margin: 0;
+    line-height: 1.2;
+  }
+
+  .ai-compact-picks-view-all-{{ ai_gen_id }} {
+    font-family: {{ block.settings.body_font.family }}, {{ block.settings.body_font.fallback_families }};
+    font-weight: {{ block.settings.body_font.weight }};
+    font-size: 14px;
+    color: {{ block.settings.link_color }};
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 0.3s ease;
+  }
+
+  .ai-compact-picks-view-all-{{ ai_gen_id }}:hover {
+    color: {{ block.settings.link_hover_color }};
+  }
+
+  .ai-compact-picks-carousel-wrapper-{{ ai_gen_id }} {
+    position: relative;
+  }
+
+  .ai-compact-picks-carousel-{{ ai_gen_id }} {
+    overflow: hidden;
+    position: relative;
+  }
+
+  .ai-compact-picks-track-{{ ai_gen_id }} {
+    display: flex;
+    gap: 8px;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .ai-compact-picks-slide-{{ ai_gen_id }} {
+    flex: 0 0 3cm;
+    min-width: 0;
+  }
+
+  .ai-compact-picks-card-{{ ai_gen_id }} {
+    background: {{ block.settings.card_background }};
+    border-radius: {{ block.settings.card_border_radius }}px;
+    padding: 4px;
+    box-shadow: {{ block.settings.card_shadow }};
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    position: relative;
+    height: 5cm;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ai-compact-picks-card-{{ ai_gen_id }}:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+
+  .ai-compact-picks-image-wrapper-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+    height: 2.2cm;
+    margin-bottom: 3px;
+    border-radius: {{ block.settings.image_border_radius }}px;
+    overflow: hidden;
+    background-color: #f9f9f9;
+    flex-shrink: 0;
+  }
+
+  .ai-compact-picks-image-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ai-compact-picks-badge-{{ ai_gen_id }} {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    background: {{ block.settings.badge_background }};
+    color: {{ block.settings.badge_text_color }};
+    padding: 1px 4px;
+    border-radius: 6px;
+    font-size: 6px;
+    font-weight: 600;
+    z-index: 2;
+    font-family: {{ block.settings.body_font.family }}, {{ block.settings.body_font.fallback_families }};
+  }
+
+  .ai-compact-picks-icons-{{ ai_gen_id }} {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    z-index: 2;
+  }
+
+  .ai-compact-picks-icon-btn-{{ ai_gen_id }} {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: {{ block.settings.icon_background }};
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  }
+
+  .ai-compact-picks-icon-btn-{{ ai_gen_id }}:hover {
+    background: {{ block.settings.icon_hover_background }};
+    transform: scale(1.1);
+  }
+
+  .ai-compact-picks-icon-btn-{{ ai_gen_id }} svg {
+    width: 8px;
+    height: 8px;
+    stroke: {{ block.settings.icon_color }};
+    fill: none;
+    stroke-width: 2;
+  }
+
+  .ai-compact-picks-content-{{ ai_gen_id }} {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .ai-compact-picks-product-title-{{ ai_gen_id }} {
+    font-family: {{ block.settings.body_font.family }}, {{ block.settings.body_font.fallback_families }};
+    font-weight: 600;
+    font-size: 7px;
+    color: {{ block.settings.text_color }};
+    margin: 0 0 2px;
+    line-height: 1.2;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    height: 17px;
+  }
+
+  .ai-compact-picks-price-{{ ai_gen_id }} {
+    font-family: {{ block.settings.body_font.family }}, {{ block.settings.body_font.fallback_families }};
+    font-weight: 700;
+    font-size: 8px;
+    color: {{ block.settings.price_color }};
+    margin-bottom: 2px;
+  }
+
+  .ai-compact-picks-add-to-cart-{{ ai_gen_id }} {
+    width: 100%;
+    padding: 3px 4px;
+    background: {{ block.settings.button_background }};
+    color: {{ block.settings.button_text_color }};
+    border: none;
+    border-radius: {{ block.settings.button_border_radius }}px;
+    font-family: {{ block.settings.body_font.family }}, {{ block.settings.body_font.fallback_families }};
+    font-weight: 600;
+    font-size: 7px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: auto;
+  }
+
+  .ai-compact-picks-add-to-cart-{{ ai_gen_id }}:hover {
+    background: {{ block.settings.button_hover_background }};
+    transform: scale(1.02);
+  }
+
+  .ai-compact-picks-nav-{{ ai_gen_id }} {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: {{ block.settings.nav_background }};
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    z-index: 3;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+
+  .ai-compact-picks-nav-{{ ai_gen_id }}:hover {
+    background: {{ block.settings.nav_hover_background }};
+    transform: translateY(-50%) scale(1.1);
+  }
+
+  .ai-compact-picks-nav-{{ ai_gen_id }} svg {
+    width: 16px;
+    height: 16px;
+    stroke: {{ block.settings.nav_icon_color }};
+    fill: none;
+    stroke-width: 2;
+  }
+
+  .ai-compact-picks-nav-prev-{{ ai_gen_id }} {
+    left: -16px;
+  }
+
+  .ai-compact-picks-nav-next-{{ ai_gen_id }} {
+    right: -16px;
+  }
+
+  .ai-compact-picks-pagination-{{ ai_gen_id }} {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    margin-top: 12px;
+  }
+
+  .ai-compact-picks-dot-{{ ai_gen_id }} {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: {{ block.settings.dot_color }};
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    padding: 0;
+  }
+
+  .ai-compact-picks-dot-{{ ai_gen_id }}.active {
+    background: {{ block.settings.dot_active_color }};
+    width: 18px;
+    border-radius: 3px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .ai-compact-picks-slide-{{ ai_gen_id }} {
+      flex: 0 0 calc(33.333% - 5.33px);
+    }
+
+    .ai-compact-picks-track-{{ ai_gen_id }} {
+      gap: 8px;
+    }
+
+    .ai-compact-picks-card-{{ ai_gen_id }} {
+      padding: 10px;
+      height: auto;
+    }
+
+    .ai-compact-picks-image-wrapper-{{ ai_gen_id }} {
+      height: auto;
+      padding-bottom: 100%;
+      margin-bottom: 8px;
+    }
+
+    .ai-compact-picks-image-{{ ai_gen_id }} {
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    .ai-compact-picks-title-{{ ai_gen_id }} {
+      font-size: {{ block.settings.title_size | times: 1.1 }}px;
+    }
+
+    .ai-compact-picks-product-title-{{ ai_gen_id }} {
+      font-size: 13px;
+      height: auto;
+      min-height: 32px;
+      margin-bottom: 4px;
+    }
+
+    .ai-compact-picks-price-{{ ai_gen_id }} {
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+
+    .ai-compact-picks-add-to-cart-{{ ai_gen_id }} {
+      font-size: 12px;
+      padding: 9px 14px;
+    }
+
+    .ai-compact-picks-icon-btn-{{ ai_gen_id }} {
+      width: 30px;
+      height: 30px;
+    }
+
+    .ai-compact-picks-icon-btn-{{ ai_gen_id }} svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .ai-compact-picks-badge-{{ ai_gen_id }} {
+      font-size: 9px;
+      padding: 3px 8px;
+      top: 6px;
+      left: 6px;
+    }
+
+    .ai-compact-picks-icons-{{ ai_gen_id }} {
+      top: 6px;
+      right: 6px;
+      gap: 4px;
+    }
+  }
+
+  @media screen and (min-width: 990px) {
+    .ai-compact-picks-slide-{{ ai_gen_id }} {
+      flex: 0 0 calc(20% - 6.4px);
+    }
+
+    .ai-compact-picks-track-{{ ai_gen_id }} {
+      gap: 8px;
+    }
+
+    .ai-compact-picks-title-{{ ai_gen_id }} {
+      font-size: {{ block.settings.title_size | times: 1.2 }}px;
+    }
+
+    .ai-compact-picks-card-{{ ai_gen_id }} {
+      padding: 12px;
+    }
+
+    .ai-compact-picks-image-wrapper-{{ ai_gen_id }} {
+      margin-bottom: 10px;
+    }
+
+    .ai-compact-picks-product-title-{{ ai_gen_id }} {
+      font-size: 13px;
+      margin-bottom: 6px;
+      min-height: 34px;
+    }
+
+    .ai-compact-picks-price-{{ ai_gen_id }} {
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+
+    .ai-compact-picks-add-to-cart-{{ ai_gen_id }} {
+      padding: 10px 16px;
+      font-size: 13px;
+    }
+
+    .ai-compact-picks-icon-btn-{{ ai_gen_id }} {
+      width: 32px;
+      height: 32px;
+    }
+
+    .ai-compact-picks-icon-btn-{{ ai_gen_id }} svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-compact-picks-{{ ai_gen_id }} {
+      padding: 24px 12px;
+    }
+
+    .ai-compact-picks-nav-{{ ai_gen_id }} {
+      display: none;
+    }
+
+    .ai-compact-picks-header-{{ ai_gen_id }} {
+      margin-bottom: 16px;
+    }
+
+    .ai-compact-picks-title-{{ ai_gen_id }} {
+      font-size: {{ block.settings.title_size | times: 0.9 }}px;
+    }
+
+    .ai-compact-picks-view-all-{{ ai_gen_id }} {
+      font-size: 12px;
+    }
+  }
+{% endstyle %}
+
+<compact-picks-carousel-{{ ai_gen_id }} class="ai-compact-picks-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-compact-picks-container-{{ ai_gen_id }}">
+    <div class="ai-compact-picks-header-{{ ai_gen_id }}">
+      <h2 class="ai-compact-picks-title-{{ ai_gen_id }}">{{ block.settings.section_title }}</h2>
+      {% if block.settings.view_all_link != blank %}
+        <a href="{{ block.settings.view_all_link }}" class="ai-compact-picks-view-all-{{ ai_gen_id }}">
+          {{ block.settings.view_all_text }}
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </a>
+      {% endif %}
+    </div>
+
+    <div class="ai-compact-picks-carousel-wrapper-{{ ai_gen_id }}">
+      <button class="ai-compact-picks-nav-{{ ai_gen_id }} ai-compact-picks-nav-prev-{{ ai_gen_id }}" aria-label="Previous">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+
+      <div class="ai-compact-picks-carousel-{{ ai_gen_id }}">
+        <div class="ai-compact-picks-track-{{ ai_gen_id }}">
+          {% if block.settings.product_list != blank %}
+            {% for product in block.settings.product_list %}
+              <div class="ai-compact-picks-slide-{{ ai_gen_id }}">
+                <div class="ai-compact-picks-card-{{ ai_gen_id }}">
+                  <div class="ai-compact-picks-image-wrapper-{{ ai_gen_id }}">
+                    {% if product.featured_image %}
+                      <img
+                        src="{{ product.featured_image | image_url: width: 400 }}"
+                        alt="{{ product.featured_image.alt | escape }}"
+                        class="ai-compact-picks-image-{{ ai_gen_id }}"
+                        loading="lazy"
+                        width="400"
+                        height="400"
+                      >
+                    {% else %}
+                      {{ 'product-1' | placeholder_svg_tag }}
+                    {% endif %}
+
+                    {% if block.settings.show_badges %}
+                      {% if product.tags contains 'new-arrival' %}
+                        <span class="ai-compact-picks-badge-{{ ai_gen_id }}">{{ block.settings.new_arrival_text }}</span>
+                      {% elsif product.tags contains 'best-seller' %}
+                        <span class="ai-compact-picks-badge-{{ ai_gen_id }}">{{ block.settings.best_seller_text }}</span>
+                      {% endif %}
+                    {% endif %}
+
+                    <div class="ai-compact-picks-icons-{{ ai_gen_id }}">
+                      <button class="ai-compact-picks-icon-btn-{{ ai_gen_id }}" aria-label="Add to wishlist">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                        </svg>
+                      </button>
+                      <button class="ai-compact-picks-icon-btn-{{ ai_gen_id }}" aria-label="Quick view">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                          <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="ai-compact-picks-content-{{ ai_gen_id }}">
+                    <h3 class="ai-compact-picks-product-title-{{ ai_gen_id }}">{{ product.title }}</h3>
+                    <div class="ai-compact-picks-price-{{ ai_gen_id }}">{{ product.price | money }}</div>
+                    <button class="ai-compact-picks-add-to-cart-{{ ai_gen_id }}">
+                      {{ block.settings.add_to_cart_text }}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            {% for i in (1..10) %}
+              <div class="ai-compact-picks-slide-{{ ai_gen_id }}">
+                <div class="ai-compact-picks-card-{{ ai_gen_id }}">
+                  <div class="ai-compact-picks-image-wrapper-{{ ai_gen_id }}">
+                    {{ 'product-1' | placeholder_svg_tag }}
+                    {% if block.settings.show_badges %}
+                      {% if i == 1 or i == 4 or i == 7 %}
+                        <span class="ai-compact-picks-badge-{{ ai_gen_id }}">{{ block.settings.new_arrival_text }}</span>
+                      {% elsif i == 2 or i == 5 or i == 8 %}
+                        <span class="ai-compact-picks-badge-{{ ai_gen_id }}">{{ block.settings.best_seller_text }}</span>
+                      {% endif %}
+                    {% endif %}
+                    <div class="ai-compact-picks-icons-{{ ai_gen_id }}">
+                      <button class="ai-compact-picks-icon-btn-{{ ai_gen_id }}" aria-label="Add to wishlist">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                        </svg>
+                      </button>
+                      <button class="ai-compact-picks-icon-btn-{{ ai_gen_id }}" aria-label="Quick view">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                          <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="ai-compact-picks-content-{{ ai_gen_id }}">
+                    <h3 class="ai-compact-picks-product-title-{{ ai_gen_id }}">Toy {{ i }}</h3>
+                    <div class="ai-compact-picks-price-{{ ai_gen_id }}">QAR 99</div>
+                    <button class="ai-compact-picks-add-to-cart-{{ ai_gen_id }}">
+                      {{ block.settings.add_to_cart_text }}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          {% endif %}
+        </div>
+      </div>
+
+      <button class="ai-compact-picks-nav-{{ ai_gen_id }} ai-compact-picks-nav-next-{{ ai_gen_id }}" aria-label="Next">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+    </div>
+
+    <div class="ai-compact-picks-pagination-{{ ai_gen_id }}"></div>
+  </div>
+</compact-picks-carousel-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class CompactPicksCarousel{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.currentIndex = 0;
+        this.autoplayInterval = null;
+        this.touchStartX = 0;
+        this.touchEndX = 0;
+      }
+
+      connectedCallback() {
+        this.track = this.querySelector('.ai-compact-picks-track-{{ ai_gen_id }}');
+        this.slides = this.querySelectorAll('.ai-compact-picks-slide-{{ ai_gen_id }}');
+        this.prevBtn = this.querySelector('.ai-compact-picks-nav-prev-{{ ai_gen_id }}');
+        this.nextBtn = this.querySelector('.ai-compact-picks-nav-next-{{ ai_gen_id }}');
+        this.pagination = this.querySelector('.ai-compact-picks-pagination-{{ ai_gen_id }}');
+
+        this.slidesPerView = this.getSlidesPerView();
+        this.totalSlides = this.slides.length;
+        this.maxIndex = Math.max(0, this.totalSlides - this.slidesPerView);
+
+        this.createPagination();
+        this.setupEventListeners();
+        this.startAutoplay();
+        this.updateCarousel();
+      }
+
+      getSlidesPerView() {
+        if (window.innerWidth >= 990) return 5;
+        if (window.innerWidth >= 750) return 3;
+        return 2;
+      }
+
+      createPagination() {
+        this.pagination.innerHTML = '';
+        const dotsCount = this.maxIndex + 1;
+        for (let i = 0; i < dotsCount; i++) {
+          const dot = document.createElement('button');
+          dot.classList.add('ai-compact-picks-dot-{{ ai_gen_id }}');
+          if (i === 0) dot.classList.add('active');
+          dot.setAttribute('aria-label', 'Go to slide ' + (i + 1));
+          dot.addEventListener('click', () => this.goToSlide(i));
+          this.pagination.appendChild(dot);
+        }
+      }
+
+      setupEventListeners() {
+        this.prevBtn.addEventListener('click', () => this.prev());
+        this.nextBtn.addEventListener('click', () => this.next());
+
+        this.track.addEventListener('touchstart', (e) => {
+          this.touchStartX = e.changedTouches[0].screenX;
+          this.stopAutoplay();
+        });
+
+        this.track.addEventListener('touchend', (e) => {
+          this.touchEndX = e.changedTouches[0].screenX;
+          this.handleSwipe();
+          this.startAutoplay();
+        });
+
+        window.addEventListener('resize', () => {
+          const newSlidesPerView = this.getSlidesPerView();
+          if (newSlidesPerView !== this.slidesPerView) {
+            this.slidesPerView = newSlidesPerView;
+            this.maxIndex = Math.max(0, this.totalSlides - this.slidesPerView);
+            this.currentIndex = Math.min(this.currentIndex, this.maxIndex);
+            this.createPagination();
+            this.updateCarousel();
+          }
+        });
+
+        this.addEventListener('mouseenter', () => this.stopAutoplay());
+        this.addEventListener('mouseleave', () => this.startAutoplay());
+      }
+
+      handleSwipe() {
+        const swipeThreshold = 50;
+        const diff = this.touchStartX - this.touchEndX;
+        if (Math.abs(diff) > swipeThreshold) {
+          if (diff > 0) {
+            this.next();
+          } else {
+            this.prev();
+          }
+        }
+      }
+
+      prev() {
+        this.currentIndex = Math.max(0, this.currentIndex - 1);
+        this.updateCarousel();
+      }
+
+      next() {
+        this.currentIndex = Math.min(this.maxIndex, this.currentIndex + 1);
+        this.updateCarousel();
+      }
+
+      goToSlide(index) {
+        this.currentIndex = index;
+        this.updateCarousel();
+        this.stopAutoplay();
+        this.startAutoplay();
+      }
+
+      updateCarousel() {
+        const slideWidth = this.slides[0].offsetWidth;
+        const gap = 8;
+        const offset = -(this.currentIndex * (slideWidth + gap));
+        this.track.style.transform = 'translateX(' + offset + 'px)';
+
+        const dots = this.pagination.querySelectorAll('.ai-compact-picks-dot-{{ ai_gen_id }}');
+        dots.forEach((dot, index) => {
+          if (index === this.currentIndex) {
+            dot.classList.add('active');
+          } else {
+            dot.classList.remove('active');
+          }
+        });
+      }
+
+      startAutoplay() {
+        const autoplayEnabled = {{ block.settings.autoplay }};
+        const autoplaySpeed = {{ block.settings.autoplay_speed }} * 1000;
+        
+        if (autoplayEnabled) {
+          this.stopAutoplay();
+          this.autoplayInterval = setInterval(() => {
+            if (this.currentIndex >= this.maxIndex) {
+              this.currentIndex = 0;
+            } else {
+              this.currentIndex++;
+            }
+            this.updateCarousel();
+          }, autoplaySpeed);
+        }
+      }
+
+      stopAutoplay() {
+        if (this.autoplayInterval) {
+          clearInterval(this.autoplayInterval);
+          this.autoplayInterval = null;
+        }
+      }
+
+      disconnectedCallback() {
+        this.stopAutoplay();
+      }
+    }
+
+    customElements.define('compact-picks-carousel-{{ ai_gen_id }}', CompactPicksCarousel{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Summer picks compact",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "section_title",
+      "label": "Section title",
+      "default": "Summer's Hottest Picks"
+    },
+    {
+      "type": "product_list",
+      "id": "product_list",
+      "label": "Products",
+      "limit": 15
+    },
+    {
+      "type": "url",
+      "id": "view_all_link",
+      "label": "View all link"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "view_all_text",
+      "label": "View all text",
+      "default": "View All"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "add_to_cart_text",
+      "label": "Add to cart text",
+      "default": "Add To Cart"
+    },
+    {
+      "type": "header",
+      "content": "Badges"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_badges",
+      "label": "Show badges",
+      "default": true
+    },
+    {
+      "type": "inline_richtext",
+      "id": "new_arrival_text",
+      "label": "New arrival text",
+      "default": "New"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "best_seller_text",
+      "label": "Best seller text",
+      "default": "Best Seller"
+    },
+    {
+      "type": "header",
+      "content": "Carousel settings"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Enable autoplay",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "label": "Autoplay speed",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "default": 4
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title",
+      "default": "#1A1A1A"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "price_color",
+      "label": "Price",
+      "default": "#FF6B35"
+    },
+    {
+      "type": "color",
+      "id": "link_color",
+      "label": "Link",
+      "default": "#FF6B35"
+    },
+    {
+      "type": "color",
+      "id": "link_hover_color",
+      "label": "Link hover",
+      "default": "#E55A2B"
+    },
+    {
+      "type": "color",
+      "id": "card_background",
+      "label": "Card background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "button_background",
+      "label": "Button background",
+      "default": "#FF6B35"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button text",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_background",
+      "label": "Button hover",
+      "default": "#E55A2B"
+    },
+    {
+      "type": "color",
+      "id": "badge_background",
+      "label": "Badge background",
+      "default": "#FFD93D"
+    },
+    {
+      "type": "color",
+      "id": "badge_text_color",
+      "label": "Badge text",
+      "default": "#1A1A1A"
+    },
+    {
+      "type": "color",
+      "id": "icon_background",
+      "label": "Icon background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "icon_hover_background",
+      "label": "Icon hover background",
+      "default": "#FF6B35"
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Icon color",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "nav_background",
+      "label": "Navigation background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "nav_hover_background",
+      "label": "Navigation hover",
+      "default": "#FF6B35"
+    },
+    {
+      "type": "color",
+      "id": "nav_icon_color",
+      "label": "Navigation icon",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "dot_color",
+      "label": "Pagination dot",
+      "default": "#CCCCCC"
+    },
+    {
+      "type": "color",
+      "id": "dot_active_color",
+      "label": "Active dot",
+      "default": "#FF6B35"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "font_picker",
+      "id": "title_font",
+      "label": "Title font",
+      "default": "fredoka_n6"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Title size",
+      "min": 18,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "font_picker",
+      "id": "body_font",
+      "label": "Body font",
+      "default": "quicksand_n7"
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "range",
+      "id": "card_border_radius",
+      "label": "Card border radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "image_border_radius",
+      "label": "Image border radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "default": 6
+    },
+    {
+      "type": "range",
+      "id": "button_border_radius",
+      "label": "Button border radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "text",
+      "id": "card_shadow",
+      "label": "Card shadow",
+      "default": "0 2px 8px rgba(0, 0, 0, 0.06)"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Summer picks compact"
+    }
+  ]
+}
+{% endschema %}

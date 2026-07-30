@@ -1,0 +1,285 @@
+/**
+ * FASWORLD account — iOS-level sheet (no Shop purple)
+ * Scoped under .fw-account and .fw-header__actions
+ */
+
+.fw-account,
+.fw-header__actions {
+  --fw-account-radius: var(--fw-radius-card);
+  --fw-account-surface: var(--fw-bg);
+  --fw-account-ink: var(--fw-text);
+  --fw-account-muted: var(--fw-text-muted);
+  --fw-account-border: var(--fw-border);
+  --fw-account-shadow: var(--fw-shadow-card-hover);
+  --fw-account-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* —— Popover panel —— */
+.fw-header__actions .account-popover__panel,
+.fw-account .account-popover__panel {
+  border-radius: var(--fw-account-radius);
+  border: 1px solid var(--fw-account-border);
+  background-color: var(--fw-account-surface);
+  box-shadow: var(--fw-shadow-card);
+  overflow: hidden;
+  color: var(--fw-account-ink);
+}
+
+/* —— Drawer dialog —— */
+.fw-header__actions .account-drawer__dialog,
+.fw-account .account-drawer__dialog {
+  border-radius: var(--fw-account-radius) var(--fw-account-radius) 0 0;
+  border: 0;
+  background-color: var(--fw-account-surface);
+  color: var(--fw-account-ink);
+  box-shadow: var(--fw-account-shadow);
+  padding: 0.85rem 0 0;
+  max-width: 100%;
+}
+
+.fw-header__actions .account-drawer__close-button,
+.fw-account .account-drawer__close-button {
+  top: 0.85rem;
+  inset-inline-end: 0.85rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: var(--fw-radius-pill);
+  background: var(--fw-surface-tint);
+  color: var(--fw-account-ink);
+  box-shadow: none;
+  transition: background 200ms var(--fw-account-ease);
+}
+
+.fw-header__actions .account-drawer__close-button:hover,
+.fw-account .account-drawer__close-button:hover {
+  background: var(--fw-surface-tint-strong);
+}
+
+.fw-header__actions .account-drawer__close-button .svg-wrapper,
+.fw-account .account-drawer__close-button .svg-wrapper,
+.fw-header__actions .account-drawer__close-button .svg-wrapper svg,
+.fw-account .account-drawer__close-button .svg-wrapper svg {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.fw-header__actions .account-drawer__close-button:focus-visible,
+.fw-account .account-drawer__close-button:focus-visible,
+.fw-account a:focus-visible,
+.fw-account button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--fw-primary-soft);
+}
+
+/* —— Horizon leftovers under header —— */
+.fw-header__actions .account-actions,
+.fw-account .account-actions {
+  background-color: var(--fw-account-surface);
+  color: var(--fw-account-ink);
+}
+
+.fw-header__actions .account-actions__header,
+.fw-account .account-actions__header {
+  padding: 1.25rem 1.35rem 0.75rem;
+}
+
+.fw-header__actions .account-actions__title,
+.fw-account .account-actions__title {
+  color: var(--fw-account-ink);
+  letter-spacing: -0.02em;
+}
+
+.fw-header__actions .account-actions__email,
+.fw-account .account-actions__email {
+  color: var(--fw-account-muted);
+  font-size: 0.8125rem;
+}
+
+.fw-header__actions .account-actions__sign-ins,
+.fw-account .account-actions__sign-ins {
+  padding: 0 1.35rem 1rem;
+  gap: 0.75rem;
+}
+
+.fw-header__actions .account-actions__shop-login,
+.fw-account .account-actions__shop-login,
+.fw-account .fw-account__shop-login {
+  display: none;
+}
+
+.fw-header__actions .account-actions__nav,
+.fw-account .account-actions__nav {
+  padding: 0 1.35rem 1.35rem;
+}
+
+.fw-header__actions .account-actions__link.button,
+.fw-header__actions .account-actions__link.button-secondary,
+.fw-account .account-actions__link.button,
+.fw-account .account-actions__link.button-secondary {
+  border-radius: var(--fw-radius-btn);
+  transition: background 180ms var(--fw-account-ease);
+}
+
+.fw-header__actions .account-actions__link.button-secondary,
+.fw-account .account-actions__link.button-secondary {
+  background: var(--fw-surface-tint);
+  border: 1px solid transparent;
+  color: var(--fw-account-ink);
+}
+
+.fw-header__actions .account-actions__link.button-secondary:hover,
+.fw-account .account-actions__link.button-secondary:hover {
+  background: var(--fw-surface-tint-strong);
+}
+
+/* —— fw-account__* —— */
+.fw-account__panel {
+  display: flex;
+  flex-direction: column;
+  background: var(--fw-account-surface);
+  color: var(--fw-account-ink);
+}
+
+.fw-account__header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.35rem 1.35rem 1rem;
+}
+
+.fw-account__title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.fw-account__email {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--fw-account-muted);
+  word-break: break-all;
+}
+
+.fw-account__guest {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0 1.35rem 1rem;
+}
+
+.fw-account__guest .fw-account__link {
+  display: flex;
+  width: 100%;
+}
+
+.fw-account__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0 1.1rem;
+  border-radius: var(--fw-radius-pill);
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 550;
+  letter-spacing: 0.01em;
+  color: var(--fw-account-ink);
+  transition:
+    background 200ms var(--fw-account-ease),
+    opacity 200ms var(--fw-account-ease);
+}
+
+.fw-account__link--primary {
+  background: var(--fw-surface-tint-strong);
+  color: var(--fw-account-ink);
+}
+
+.fw-account__link--primary:hover {
+  background: color-mix(in srgb, var(--fw-surface-tint-strong) 85%, var(--fw-text) 15%);
+}
+
+.fw-account__link--ghost {
+  background: transparent;
+  border: 1px solid var(--fw-account-border);
+}
+
+.fw-account__link--ghost:hover {
+  background: var(--fw-surface-tint);
+}
+
+.fw-account__link--tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  gap: 0.45rem;
+  min-height: 4.75rem;
+  border-radius: var(--fw-radius-btn);
+  background: var(--fw-surface-tint);
+  border: 1px solid transparent;
+}
+
+.fw-account__link--tile:hover {
+  background: var(--fw-surface-tint-strong);
+}
+
+.fw-account__nav {
+  padding: 0 1.35rem 1.5rem;
+}
+
+.fw-account__list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.fw-account__list > li {
+  min-width: 0;
+  display: flex;
+}
+
+.fw-account__icon {
+  display: inline-flex;
+  width: 1.125rem;
+  height: 1.125rem;
+  color: currentColor;
+}
+
+.fw-account__icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.fw-account__sign-in-text {
+  display: inline;
+}
+
+.fw-account__fallback-text {
+  display: none;
+}
+
+@media screen and (max-width: 300px) {
+  .fw-account__list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fw-header__actions .account-actions__link,
+  .fw-header__actions .account-drawer__close-button,
+  .fw-account .account-actions__link,
+  .fw-account .account-drawer__close-button,
+  .fw-account__link {
+    transition: none;
+  }
+}

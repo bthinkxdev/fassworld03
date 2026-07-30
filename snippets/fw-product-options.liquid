@@ -1,0 +1,69 @@
+{%- doc -%}
+  Renders all product option groups for the FASWORLD PDP.
+  Color/Colour options use image thumbnails; all other options use text pills.
+
+  @param {object} product - Product
+  @param {string} section_id - Section id
+{%- enddoc -%}
+
+{%- unless product.has_only_default_variant -%}
+  <div class="fw-product__options" data-fw-product-options hidden>
+    {%- for option in product.options_with_values -%}
+      {%- liquid
+        assign option_index = forloop.index0
+        assign option_name_key = option.name | downcase | strip
+        assign option_mode = 'text'
+        if option_name_key == 'color' or option_name_key == 'colour'
+          assign option_mode = 'image'
+        endif
+
+        assign selected_label = option.selected_value
+        for value in option.values
+          if value.selected
+            assign selected_label = value.name
+            break
+          endif
+        endfor
+
+        assign fieldset_id = 'fw-option-group-' | append: section_id | append: '-' | append: option_index
+        assign selected_id = fieldset_id | append: '-selected'
+      -%}
+
+      <fieldset
+        class="fw-product__option fw-product__option--{{ option_mode }}"
+        data-fw-product-option
+        data-option-index="{{ option_index }}"
+        data-option-name="{{ option.name | escape }}"
+        data-option-mode="{{ option_mode }}"
+      >
+        <legend class="fw-product__option-label" id="{{ fieldset_id }}-label">
+          <span class="fw-product__option-name">{{ option.name | escape }}</span>
+          {%- if selected_label != blank -%}
+            <span class="fw-product__option-divider" aria-hidden="true">:</span>
+            <span
+              class="fw-product__option-selected"
+              id="{{ selected_id }}"
+              data-fw-option-selected
+            >
+              {{- selected_label | escape -}}
+            </span>
+          {%- endif -%}
+        </legend>
+
+        <div class="fw-product__option-values">
+          {%- for value in option.values -%}
+            {% render 'fw-option-value',
+              value: value,
+              product: product,
+              option: option,
+              section_id: section_id,
+              option_index: option_index,
+              value_index: forloop.index0,
+              mode: option_mode
+            %}
+          {%- endfor -%}
+        </div>
+      </fieldset>
+    {%- endfor -%}
+  </div>
+{%- endunless -%}

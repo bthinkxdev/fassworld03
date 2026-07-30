@@ -1,0 +1,25 @@
+{%- doc -%}
+  Flash sale countdown markup.
+  @param {string} ends_at - ISO datetime string
+  @param {string} [label]
+{%- enddoc -%}
+
+{%- if ends_at != blank -%}
+  <div
+    class="fw-countdown"
+    data-fw-countdown
+    data-ends-at="{{ ends_at | escape }}"
+    role="timer"
+    aria-live="polite"
+  >
+    {%- if label != blank -%}
+      <span class="fw-countdown__label">{{ label | escape }}</span>
+    {%- endif -%}
+    <div class="fw-countdown__digits" data-fw-countdown-display>
+      <span data-unit="days">00</span><span class="fw-countdown__sep">:</span>
+      <span data-unit="hours">00</span><span class="fw-countdown__sep">:</span>
+      <span data-unit="minutes">00</span><span class="fw-countdown__sep">:</span>
+      <span data-unit="seconds">00</span>
+    </div>
+  </div>
+{%- endif -%}

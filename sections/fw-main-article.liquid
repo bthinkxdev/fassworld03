@@ -1,0 +1,109 @@
+{{ 'fw-content.css' | asset_url | stylesheet_tag }}
+
+<article
+  class="fw-page fw-page--content fw-article color-{{ section.settings.color_scheme }}"
+  style="padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;"
+>
+  <div class="fw-page__inner">
+    <header class="fw-article__header">
+      <h1 class="fw-page__title">{{ article.title | escape }}</h1>
+      {%- if section.settings.show_date or section.settings.show_author -%}
+        <p class="fw-article__meta">
+          {%- if section.settings.show_date -%}
+            {{ article.published_at | time_tag: format: 'date' }}
+          {%- endif -%}
+          {%- if section.settings.show_author and article.author != blank -%}
+            {%- if section.settings.show_date %} · {% endif -%}
+            {{ article.author | escape }}
+          {%- endif -%}
+        </p>
+      {%- endif -%}
+    </header>
+
+    {%- if article.image and section.settings.show_image -%}
+      {%- liquid
+        assign article_alt = article.image.alt | default: article.title
+      -%}
+      <figure class="fw-article__media">
+        {{
+          article.image
+          | image_url: width: 1600
+          | image_tag:
+            widths: '600, 900, 1200, 1600',
+            sizes: '(min-width: 750px) 42rem, 100vw',
+            loading: 'eager',
+            alt: article_alt
+        }}
+      </figure>
+    {%- endif -%}
+
+    {%- if article.content != blank -%}
+      <div class="fw-article__content fw-rte">
+        {{ article.content }}
+      </div>
+    {%- endif -%}
+  </div>
+</article>
+
+<script type="application/ld+json">
+  {{ article | structured_data }}
+</script>
+
+{% schema %}
+{
+  "name": "FW Article",
+  "tag": "section",
+  "class": "fw-main-article-section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "Show date",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_author",
+      "label": "Show author",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_image",
+      "label": "Show featured image",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    }
+  ],
+  "presets": [
+    {
+      "name": "FW Article"
+    }
+  ]
+}
+{% endschema %}

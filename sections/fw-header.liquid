@@ -1,0 +1,214 @@
+{{ 'fw-header.css' | asset_url | stylesheet_tag }}
+{{ 'fw-account.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'fw-header.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign menu = section.settings.menu
+  assign logo = section.settings.logo
+  if logo == blank
+    assign logo = settings.logo
+  endif
+  assign logo_alt = section.settings.logo_alt
+  if logo_alt == blank
+    assign logo_alt = shop.name
+  endif
+-%}
+
+<header
+  id="fw-header"
+  class="fw-header color-{{ section.settings.color_scheme }}"
+  data-fw-header
+  data-fw-header-state="visible"
+  data-sticky-behavior="{{ section.settings.sticky_behavior }}"
+  style="
+    --fw-header-logo-width-mobile: {{ section.settings.logo_width_mobile }}px;
+    --fw-header-logo-width-desktop: {{ section.settings.logo_width_desktop }}px;
+  "
+>
+  <div class="fw-header__bar">
+    <div class="fw-header__inner">
+      <button
+        type="button"
+        class="fw-header__icon-btn fw-header__menu-toggle"
+        data-fw-drawer-open
+        aria-expanded="false"
+        aria-controls="fw-header-drawer"
+        aria-label="Open menu"
+      >
+        <span class="svg-wrapper" aria-hidden="true">
+          {{- 'icon-menu.svg' | inline_asset_content -}}
+        </span>
+      </button>
+
+      <a class="fw-header__logo" href="{{ routes.root_url }}">
+        {%- if logo != blank -%}
+          {{
+            logo
+            | image_url: width: 400
+            | image_tag:
+              class: 'fw-header__logo-img',
+              widths: '120, 160, 200, 240, 320, 400',
+              sizes: '(max-width: 749px) var(--fw-header-logo-width-mobile), var(--fw-header-logo-width-desktop)',
+              alt: logo_alt,
+              loading: 'eager'
+          }}
+        {%- else -%}
+          <span class="fw-header__logo-text">{{ shop.name | escape }}</span>
+        {%- endif -%}
+      </a>
+
+      <nav class="fw-header__nav" id="fw-header-nav" aria-label="Main navigation">
+        {% render 'fw-header-menu', menu: menu, variant: 'desktop' %}
+      </nav>
+
+      <div class="fw-header__actions">
+        {%- if section.settings.show_search -%}
+          <div class="fw-header__search-slot">
+            {% render 'fw-search-field' %}
+          </div>
+        {%- endif -%}
+        {% render 'fw-header-actions' %}
+        {%- if section.settings.show_localization -%}
+          <div class="fw-header__locale">
+            {% render 'fw-locale', form_id: section.id | append: '-locale' %}
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+
+  <div
+    class="fw-header__drawer"
+    id="fw-header-drawer"
+    data-fw-drawer
+    hidden
+    inert
+    role="dialog"
+    aria-modal="true"
+    aria-label="Menu"
+  >
+    <div class="fw-header__drawer-panel">
+      <div class="fw-header__drawer-top">
+        <a class="fw-header__drawer-logo" href="{{ routes.root_url }}">
+          {%- if logo != blank -%}
+            {{
+              logo
+              | image_url: width: 320
+              | image_tag:
+                class: 'fw-header__drawer-logo-img',
+                widths: '120, 160, 200, 240, 320',
+                sizes: '140px',
+                alt: logo_alt,
+                loading: 'lazy'
+            }}
+          {%- else -%}
+            <span class="fw-header__drawer-logo-text">{{ shop.name | escape }}</span>
+          {%- endif -%}
+        </a>
+        <button
+          type="button"
+          class="fw-header__icon-btn fw-header__drawer-close"
+          data-fw-drawer-close
+          aria-label="Close"
+        >
+          <span class="svg-wrapper" aria-hidden="true">
+            {{- 'icon-close.svg' | inline_asset_content -}}
+          </span>
+        </button>
+      </div>
+      <nav class="fw-header__drawer-nav" aria-label="Main navigation">
+        {% render 'fw-header-menu', menu: menu, variant: 'mobile' %}
+      </nav>
+    </div>
+  </div>
+</header>
+
+{% schema %}
+{
+  "name": "FASWORLD header",
+  "tag": "div",
+  "class": "fw-header-section",
+  "enabled_on": {
+    "groups": ["header"]
+  },
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo"
+    },
+    {
+      "type": "text",
+      "id": "logo_alt",
+      "label": "Logo alt text"
+    },
+    {
+      "type": "range",
+      "id": "logo_width_mobile",
+      "min": 64,
+      "max": 200,
+      "step": 8,
+      "unit": "px",
+      "label": "Logo width (mobile)",
+      "default": 168
+    },
+    {
+      "type": "range",
+      "id": "logo_width_desktop",
+      "min": 80,
+      "max": 240,
+      "step": 8,
+      "unit": "px",
+      "label": "Logo width (desktop)",
+      "default": 176
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menu",
+      "default": "main-menu",
+      "info": "Nest collections under main categories in Admin → Navigation. See snippets/fw-nav-taxonomy.liquid for the recommended Boys/Girls/Baby/Age tree."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_search",
+      "label": "Show search",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_localization",
+      "label": "Show language selector",
+      "default": true,
+      "info": "Uses Shopify Translate & Adapt / localization languages"
+    },
+    {
+      "type": "select",
+      "id": "sticky_behavior",
+      "label": "Sticky behavior",
+      "options": [
+        {
+          "value": "scroll-up",
+          "label": "Hide on scroll down, show on scroll up"
+        },
+        {
+          "value": "always",
+          "label": "Always sticky"
+        }
+      ],
+      "default": "scroll-up"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    }
+  ],
+  "presets": [
+    {
+      "name": "FASWORLD header"
+    }
+  ]
+}
+{% endschema %}

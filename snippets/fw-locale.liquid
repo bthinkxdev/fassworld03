@@ -1,0 +1,36 @@
+{%- doc -%}
+  Pastel language picker for FASWORLD header / drawer.
+  @param {string} [form_id]
+{%- enddoc -%}
+
+{%- liquid
+  assign locale_form_id = form_id | default: 'fw-locale'
+-%}
+
+{%- if localization.available_languages.size > 1 -%}
+  {%- form 'localization', id: locale_form_id, class: 'fw-locale' -%}
+    <details class="fw-locale__details">
+      <summary class="fw-locale__summary">
+        <span>{{ localization.language.endonym_name | escape }}</span>
+        <span class="fw-locale__chevron" aria-hidden="true"></span>
+      </summary>
+      <ul class="fw-locale__list" role="list">
+        {%- for language in localization.available_languages -%}
+          <li>
+            <button
+              type="submit"
+              class="fw-locale__option{% if language.iso_code == localization.language.iso_code %} is-active{% endif %}"
+              name="locale_code"
+              value="{{ language.iso_code }}"
+              lang="{{ language.iso_code }}"
+              {% if language.iso_code == localization.language.iso_code %}aria-current="true"{% endif %}
+            >
+              {{ language.endonym_name | escape }}
+            </button>
+          </li>
+        {%- endfor -%}
+      </ul>
+    </details>
+    <input type="hidden" name="country_code" value="{{ localization.country.iso_code }}">
+  {%- endform -%}
+{%- endif -%}

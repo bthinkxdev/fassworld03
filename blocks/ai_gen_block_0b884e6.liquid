@@ -1,0 +1,900 @@
+{% doc %}
+  @prompt
+    Create a Shopify mobile-first “Best Selling Products” carousel section for a toy website similar to premium modern eCommerce apps.
+    
+    The section should display ONLY 2 product cards at a time on mobile for better product visibility and larger images. Products should slide horizontally with smooth swipe animation.
+    
+    Layout Requirements:
+    
+    * Show exactly 2 products per mobile screen
+    * Product cards should be taller vertically and narrower horizontally
+    * Card height around 5 inches mobile proportion
+    * Card width compact like 3 cm visual proportion
+    * Large clear product image
+    * Minimal spacing between products
+    * Rounded white product cards
+    * Soft shadow and light gray border
+    * Smooth side scrolling carousel animation
+    * Auto sliding enabled
+    * Swipe support for mobile
+    
+    Inside each card:
+    
+    * Product image centered
+    * Wishlist heart icon on right side
+    * Quick view eye icon below heart
+    * Rounded “Add To Cart” button directly below image
+    * Product title below button
+    * Bold QAR price below title
+    * Tight spacing between title, price, and button
+    * Reduce empty white space inside card
+    
+    Section Style:
+    
+    * modern Shopify toy store
+    * premium clean UI
+    * playful but professional
+    * typography similar to Poppins
+    * white background with minimal colorful accents
+    * inspired by Temu and modern toy shopping apps
+    
+    Slider Behavior:
+    
+    * horizontal moving best seller animation
+    * navigation arrows on left and right
+    * bottom pagination dots
+    * smooth infinite looping carousel
+    
+    Desktop Layout:
+    
+    * 4 products visible on desktop
+    * 3 on tablet
+    * ONLY 2 on mobile
+    
+    The overall design should focus on product visibility, larger images, compact spacing, and easy browsing for a Qatar toy eCommerce website., size 5 cm widthe 3 cm , this big size i want mobile screen size 5cm hight 3 cm width  , too much big size i want small
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-bestseller-carousel-{{ ai_gen_id }} {
+    display: block;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    padding: {{ block.settings.section_padding_top }}px 12px {{ block.settings.section_padding_bottom }}px;
+    background-color: {{ block.settings.background_color }};
+    margin: 0 auto;
+  }
+
+  .ai-bestseller-carousel__header-{{ ai_gen_id }} {
+    text-align: {{ block.settings.heading_alignment }};
+    margin-bottom: 16px;
+  }
+
+  .ai-bestseller-carousel__title-{{ ai_gen_id }} {
+    font-family: var(--font-heading-family);
+    font-size: {{ block.settings.heading_size }}px;
+    font-weight: 600;
+    color: {{ block.settings.heading_color }};
+    margin: 0;
+  }
+
+  .ai-bestseller-carousel__container-{{ ai_gen_id }} {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ai-bestseller-carousel__track-{{ ai_gen_id }} {
+    display: flex;
+    gap: {{ block.settings.card_gap }}px;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    touch-action: pan-y;
+  }
+
+  .ai-bestseller-carousel__card-{{ ai_gen_id }} {
+    flex: 0 0 calc((100% - {{ block.settings.card_gap }}px) / 2);
+    background: {{ block.settings.card_background }};
+    border-radius: {{ block.settings.card_border_radius }}px;
+    border: {{ block.settings.card_border_width }}px solid {{ block.settings.card_border_color }};
+    box-shadow: 0 1px 4px {{ block.settings.card_shadow_color }};
+    padding: {{ block.settings.card_padding }}px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    max-width: 113px;
+    min-height: 170px;
+  }
+
+  .ai-bestseller-carousel__image-wrapper-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    margin-bottom: 6px;
+    overflow: hidden;
+    border-radius: {{ block.settings.image_border_radius }}px;
+  }
+
+  .ai-bestseller-carousel__image-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ai-bestseller-carousel__placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    background-color: #f4f4f4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ai-bestseller-carousel__placeholder-{{ ai_gen_id }} svg {
+    width: 60%;
+    height: 60%;
+    opacity: 0.3;
+  }
+
+  .ai-bestseller-carousel__icons-{{ ai_gen_id }} {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .ai-bestseller-carousel__icon-btn-{{ ai_gen_id }} {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: {{ block.settings.icon_background }};
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  }
+
+  .ai-bestseller-carousel__icon-btn-{{ ai_gen_id }} svg {
+    width: 13px;
+    height: 13px;
+    stroke: {{ block.settings.icon_color }};
+    fill: none;
+  }
+
+  .ai-bestseller-carousel__add-to-cart-{{ ai_gen_id }} {
+    width: 100%;
+    padding: 6px 8px;
+    background-color: {{ block.settings.button_background }};
+    color: {{ block.settings.button_text_color }};
+    border: none;
+    border-radius: {{ block.settings.button_border_radius }}px;
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-bottom: 6px;
+    transition: background-color 0.3s ease;
+  }
+
+  .ai-bestseller-carousel__add-to-cart-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.button_hover_background }};
+  }
+
+  .ai-bestseller-carousel__title-link-{{ ai_gen_id }} {
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .ai-bestseller-carousel__product-title-{{ ai_gen_id }} {
+    font-size: 10px;
+    font-weight: 500;
+    color: {{ block.settings.product_title_color }};
+    margin: 0 0 3px;
+    line-height: 1.2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .ai-bestseller-carousel__price-{{ ai_gen_id }} {
+    font-size: 11px;
+    font-weight: 700;
+    color: {{ block.settings.price_color }};
+    margin: 0;
+  }
+
+  .ai-bestseller-carousel__nav-{{ ai_gen_id }} {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: {{ block.settings.nav_background }};
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 2;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    transition: background-color 0.3s ease;
+  }
+
+  .ai-bestseller-carousel__nav-{{ ai_gen_id }}:hover {
+    background: {{ block.settings.nav_hover_background }};
+  }
+
+  .ai-bestseller-carousel__nav-{{ ai_gen_id }} svg {
+    width: 16px;
+    height: 16px;
+    stroke: {{ block.settings.nav_icon_color }};
+    fill: none;
+  }
+
+  .ai-bestseller-carousel__nav--prev-{{ ai_gen_id }} {
+    left: -16px;
+  }
+
+  .ai-bestseller-carousel__nav--next-{{ ai_gen_id }} {
+    right: -16px;
+  }
+
+  .ai-bestseller-carousel__dots-{{ ai_gen_id }} {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 16px;
+  }
+
+  .ai-bestseller-carousel__dot-{{ ai_gen_id }} {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: {{ block.settings.dot_color }};
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    transition: background-color 0.3s ease, transform 0.3s ease;
+  }
+
+  .ai-bestseller-carousel__dot-{{ ai_gen_id }}.active {
+    background: {{ block.settings.dot_active_color }};
+    transform: scale(1.3);
+  }
+
+  @media screen and (min-width: 750px) {
+    .ai-bestseller-carousel__card-{{ ai_gen_id }} {
+      flex: 0 0 calc((100% - ({{ block.settings.card_gap }}px * 2)) / 3);
+      max-width: none;
+      min-height: 380px;
+      padding: 14px;
+    }
+
+    .ai-bestseller-carousel__image-wrapper-{{ ai_gen_id }} {
+      margin-bottom: 10px;
+    }
+
+    .ai-bestseller-carousel__icons-{{ ai_gen_id }} {
+      top: 6px;
+      right: 6px;
+      gap: 6px;
+    }
+
+    .ai-bestseller-carousel__icon-btn-{{ ai_gen_id }} {
+      width: 30px;
+      height: 30px;
+    }
+
+    .ai-bestseller-carousel__icon-btn-{{ ai_gen_id }} svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .ai-bestseller-carousel__add-to-cart-{{ ai_gen_id }} {
+      padding: 9px 14px;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .ai-bestseller-carousel__product-title-{{ ai_gen_id }} {
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+
+    .ai-bestseller-carousel__price-{{ ai_gen_id }} {
+      font-size: 15px;
+    }
+  }
+
+  @media screen and (min-width: 990px) {
+    .ai-bestseller-carousel__card-{{ ai_gen_id }} {
+      flex: 0 0 calc((100% - ({{ block.settings.card_gap }}px * 3)) / 4);
+      min-height: 400px;
+    }
+  }
+{% endstyle %}
+
+<best-seller-carousel-{{ ai_gen_id }} class="ai-bestseller-carousel-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  {% if block.settings.heading != blank %}
+    <div class="ai-bestseller-carousel__header-{{ ai_gen_id }}">
+      <h2 class="ai-bestseller-carousel__title-{{ ai_gen_id }}">{{ block.settings.heading }}</h2>
+    </div>
+  {% endif %}
+
+  <div class="ai-bestseller-carousel__container-{{ ai_gen_id }}">
+    <div class="ai-bestseller-carousel__track-{{ ai_gen_id }}">
+      {% if block.settings.product_list != blank %}
+        {% for product in block.settings.product_list %}
+          <div class="ai-bestseller-carousel__card-{{ ai_gen_id }}">
+            <div class="ai-bestseller-carousel__image-wrapper-{{ ai_gen_id }}">
+              {% if product.featured_image %}
+                <img
+                  src="{{ product.featured_image | image_url: width: 400 }}"
+                  alt="{{ product.featured_image.alt | escape }}"
+                  class="ai-bestseller-carousel__image-{{ ai_gen_id }}"
+                  loading="lazy"
+                  width="400"
+                  height="400"
+                >
+              {% else %}
+                <div class="ai-bestseller-carousel__placeholder-{{ ai_gen_id }}">
+                  {{ 'product-1' | placeholder_svg_tag }}
+                </div>
+              {% endif %}
+
+              <div class="ai-bestseller-carousel__icons-{{ ai_gen_id }}">
+                <button class="ai-bestseller-carousel__icon-btn-{{ ai_gen_id }}" aria-label="Add to wishlist">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                  </svg>
+                </button>
+                <button class="ai-bestseller-carousel__icon-btn-{{ ai_gen_id }}" aria-label="Quick view">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <button class="ai-bestseller-carousel__add-to-cart-{{ ai_gen_id }}">
+              {{ block.settings.add_to_cart_text }}
+            </button>
+
+            <a href="{{ product.url }}" class="ai-bestseller-carousel__title-link-{{ ai_gen_id }}">
+              <h3 class="ai-bestseller-carousel__product-title-{{ ai_gen_id }}">{{ product.title }}</h3>
+            </a>
+
+            <p class="ai-bestseller-carousel__price-{{ ai_gen_id }}">
+              {{ product.price | money }}
+            </p>
+          </div>
+        {% endfor %}
+      {% else %}
+        {% for i in (1..8) %}
+          <div class="ai-bestseller-carousel__card-{{ ai_gen_id }}">
+            <div class="ai-bestseller-carousel__image-wrapper-{{ ai_gen_id }}">
+              <div class="ai-bestseller-carousel__placeholder-{{ ai_gen_id }}">
+                {{ 'product-1' | placeholder_svg_tag }}
+              </div>
+
+              <div class="ai-bestseller-carousel__icons-{{ ai_gen_id }}">
+                <button class="ai-bestseller-carousel__icon-btn-{{ ai_gen_id }}" aria-label="Add to wishlist">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                  </svg>
+                </button>
+                <button class="ai-bestseller-carousel__icon-btn-{{ ai_gen_id }}" aria-label="Quick view">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <button class="ai-bestseller-carousel__add-to-cart-{{ ai_gen_id }}">
+              {{ block.settings.add_to_cart_text }}
+            </button>
+
+            <a href="#" class="ai-bestseller-carousel__title-link-{{ ai_gen_id }}">
+              <h3 class="ai-bestseller-carousel__product-title-{{ ai_gen_id }}">Sample Product</h3>
+            </a>
+
+            <p class="ai-bestseller-carousel__price-{{ ai_gen_id }}">QAR 99.00</p>
+          </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+
+    <button class="ai-bestseller-carousel__nav-{{ ai_gen_id }} ai-bestseller-carousel__nav--prev-{{ ai_gen_id }}" aria-label="Previous">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </button>
+
+    <button class="ai-bestseller-carousel__nav-{{ ai_gen_id }} ai-bestseller-carousel__nav--next-{{ ai_gen_id }}" aria-label="Next">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
+    </button>
+  </div>
+
+  <div class="ai-bestseller-carousel__dots-{{ ai_gen_id }}"></div>
+</best-seller-carousel-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class BestSellerCarousel{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.currentIndex = 0;
+        this.autoplayInterval = null;
+        this.isDragging = false;
+        this.startPos = 0;
+        this.currentTranslate = 0;
+        this.prevTranslate = 0;
+      }
+
+      connectedCallback() {
+        this.track = this.querySelector('.ai-bestseller-carousel__track-{{ ai_gen_id }}');
+        this.cards = this.querySelectorAll('.ai-bestseller-carousel__card-{{ ai_gen_id }}');
+        this.prevBtn = this.querySelector('.ai-bestseller-carousel__nav--prev-{{ ai_gen_id }}');
+        this.nextBtn = this.querySelector('.ai-bestseller-carousel__nav--next-{{ ai_gen_id }}');
+        this.dotsContainer = this.querySelector('.ai-bestseller-carousel__dots-{{ ai_gen_id }}');
+
+        if (!this.track || this.cards.length === 0) return;
+
+        this.itemsPerView = this.getItemsPerView();
+        this.totalSlides = Math.ceil(this.cards.length / this.itemsPerView);
+
+        this.createDots();
+        this.setupEventListeners();
+        this.updateCarousel();
+
+        {% if block.settings.autoplay %}
+          this.startAutoplay();
+        {% endif %}
+
+        window.addEventListener('resize', () => {
+          this.itemsPerView = this.getItemsPerView();
+          this.totalSlides = Math.ceil(this.cards.length / this.itemsPerView);
+          this.currentIndex = Math.min(this.currentIndex, this.totalSlides - 1);
+          this.updateCarousel();
+          this.createDots();
+        });
+      }
+
+      getItemsPerView() {
+        if (window.innerWidth >= 990) return 4;
+        if (window.innerWidth >= 750) return 3;
+        return 2;
+      }
+
+      createDots() {
+        this.dotsContainer.innerHTML = '';
+        for (let i = 0; i < this.totalSlides; i++) {
+          const dot = document.createElement('button');
+          dot.classList.add('ai-bestseller-carousel__dot-{{ ai_gen_id }}');
+          if (i === this.currentIndex) dot.classList.add('active');
+          dot.setAttribute('aria-label', `Go to slide ${i + 1}`);
+          dot.addEventListener('click', () => this.goToSlide(i));
+          this.dotsContainer.appendChild(dot);
+        }
+      }
+
+      setupEventListeners() {
+        this.prevBtn.addEventListener('click', () => this.prev());
+        this.nextBtn.addEventListener('click', () => this.next());
+
+        this.track.addEventListener('touchstart', (e) => this.touchStart(e));
+        this.track.addEventListener('touchmove', (e) => this.touchMove(e));
+        this.track.addEventListener('touchend', () => this.touchEnd());
+
+        this.track.addEventListener('mousedown', (e) => this.touchStart(e));
+        this.track.addEventListener('mousemove', (e) => this.touchMove(e));
+        this.track.addEventListener('mouseup', () => this.touchEnd());
+        this.track.addEventListener('mouseleave', () => this.touchEnd());
+      }
+
+      touchStart(event) {
+        this.isDragging = true;
+        this.startPos = this.getPositionX(event);
+        this.track.style.transition = 'none';
+        {% if block.settings.autoplay %}
+          this.stopAutoplay();
+        {% endif %}
+      }
+
+      touchMove(event) {
+        if (!this.isDragging) return;
+        const currentPosition = this.getPositionX(event);
+        this.currentTranslate = this.prevTranslate + currentPosition - this.startPos;
+      }
+
+      touchEnd() {
+        if (!this.isDragging) return;
+        this.isDragging = false;
+        const movedBy = this.currentTranslate - this.prevTranslate;
+
+        if (movedBy < -50 && this.currentIndex < this.totalSlides - 1) {
+          this.next();
+        } else if (movedBy > 50 && this.currentIndex > 0) {
+          this.prev();
+        } else {
+          this.updateCarousel();
+        }
+
+        {% if block.settings.autoplay %}
+          this.startAutoplay();
+        {% endif %}
+      }
+
+      getPositionX(event) {
+        return event.type.includes('mouse') ? event.pageX : event.touches[0].clientX;
+      }
+
+      prev() {
+        if (this.currentIndex > 0) {
+          this.currentIndex--;
+        } else {
+          this.currentIndex = this.totalSlides - 1;
+        }
+        this.updateCarousel();
+      }
+
+      next() {
+        if (this.currentIndex < this.totalSlides - 1) {
+          this.currentIndex++;
+        } else {
+          this.currentIndex = 0;
+        }
+        this.updateCarousel();
+      }
+
+      goToSlide(index) {
+        this.currentIndex = index;
+        this.updateCarousel();
+        {% if block.settings.autoplay %}
+          this.stopAutoplay();
+          this.startAutoplay();
+        {% endif %}
+      }
+
+      updateCarousel() {
+        const cardWidth = this.cards[0].offsetWidth;
+        const gap = {{ block.settings.card_gap }};
+        const offset = -(this.currentIndex * this.itemsPerView * (cardWidth + gap));
+
+        this.track.style.transition = 'transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
+        this.track.style.transform = `translateX(${offset}px)`;
+        this.prevTranslate = offset;
+
+        const dots = this.dotsContainer.querySelectorAll('.ai-bestseller-carousel__dot-{{ ai_gen_id }}');
+        dots.forEach((dot, index) => {
+          if (index === this.currentIndex) {
+            dot.classList.add('active');
+          } else {
+            dot.classList.remove('active');
+          }
+        });
+      }
+
+      startAutoplay() {
+        this.autoplayInterval = setInterval(() => {
+          this.next();
+        }, {{ block.settings.autoplay_speed }} * 1000);
+      }
+
+      stopAutoplay() {
+        if (this.autoplayInterval) {
+          clearInterval(this.autoplayInterval);
+          this.autoplayInterval = null;
+        }
+      }
+
+      disconnectedCallback() {
+        this.stopAutoplay();
+      }
+    }
+
+    customElements.define('best-seller-carousel-{{ ai_gen_id }}', BestSellerCarousel{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Best selling products",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Best Selling Products"
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "Heading alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "product_list",
+      "id": "product_list",
+      "label": "Products",
+      "limit": 12
+    },
+    {
+      "type": "inline_richtext",
+      "id": "add_to_cart_text",
+      "label": "Add to cart button text",
+      "default": "Add To Cart"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Desktop width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "section_padding_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "section_padding_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "card_gap",
+      "label": "Gap between cards",
+      "min": 6,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "header",
+      "content": "Carousel"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Enable autoplay",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "label": "Autoplay speed",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "default": 4
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "card_background",
+      "label": "Card background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "card_border_color",
+      "label": "Card border",
+      "default": "#e6e6e6"
+    },
+    {
+      "type": "color",
+      "id": "card_shadow_color",
+      "label": "Card shadow",
+      "default": "rgba(0, 0, 0, 0.08)"
+    },
+    {
+      "type": "color",
+      "id": "product_title_color",
+      "label": "Product title",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "price_color",
+      "label": "Price",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_background",
+      "label": "Button background",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_background",
+      "label": "Button hover background",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "icon_background",
+      "label": "Icon background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Icon color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "nav_background",
+      "label": "Navigation background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "nav_hover_background",
+      "label": "Navigation hover background",
+      "default": "#f5f5f5"
+    },
+    {
+      "type": "color",
+      "id": "nav_icon_color",
+      "label": "Navigation icon",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "dot_color",
+      "label": "Dot",
+      "default": "#cccccc"
+    },
+    {
+      "type": "color",
+      "id": "dot_active_color",
+      "label": "Active dot",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size",
+      "min": 14,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 22
+    },
+    {
+      "type": "header",
+      "content": "Card style"
+    },
+    {
+      "type": "range",
+      "id": "card_padding",
+      "label": "Card padding",
+      "min": 4,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "card_border_radius",
+      "label": "Card border radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "card_border_width",
+      "label": "Card border width",
+      "min": 0,
+      "max": 3,
+      "step": 1,
+      "unit": "px",
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "image_border_radius",
+      "label": "Image border radius",
+      "min": 0,
+      "max": 16,
+      "step": 2,
+      "unit": "px",
+      "default": 6
+    },
+    {
+      "type": "range",
+      "id": "button_border_radius",
+      "label": "Button border radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "default": 6
+    }
+  ],
+  "presets": [
+    {
+      "name": "Best selling products"
+    }
+  ]
+}
+{% endschema %}

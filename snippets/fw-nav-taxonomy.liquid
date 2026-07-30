@@ -1,0 +1,71 @@
+{% comment %}
+  FASWORLD main-menu taxonomy (Admin setup checklist)
+  ==================================================================
+  Source of truth: Online Store → Navigation → Main menu (handle: main-menu)
+  Theme renders this linklist via snippets/fw-header-menu.liquid.
+
+  Nest items as Main → Sub (optional Sub → Sub-sub). Do not add utility
+  collections (menubar, search, frontpage) to the customer menu.
+
+  TITLE → HANDLE (live store mapping)
+
+  Boys → /collections/toys-boy
+    - Building Toys → building-toys
+    - Challenges → games-challenges
+    - Costumes → costume-dress
+    - Balls → balls
+    - RC & Diecast → rc-diecast-cars-qatar
+    - Gaming → gaming
+    - Flying → flying
+
+  Girls → /collections/toys-learning
+    - Dolls → dolls
+    - Costumes → costume-dress
+    - Stickers → stickers
+    - Stationary → stationary-office
+
+  Baby → /collections/baby
+
+  Ride-On → /collections/electronics
+    (collection title in Admin may read "RIDE ON")
+
+  Outdoor → /collections/outdoor-activities
+    - Sports Games → sports-games
+    - Balls → balls
+
+  Bikes → /collections/bicycle
+
+  Learning → /collections/building-toys
+    - Challenges → games-challenges
+    - Stationary → stationary-office
+
+  Electronics → /collections/electro
+    - Gadgets → gadgets
+    - Gaming → gaming
+    - Tablet → tablet
+    - Smart Watches → smart-watches
+    - Speakers → speaker
+    - Mobile Covers → mobile-covers
+    - Mobile Accessories → mobile-accessories
+
+  Shop by Age → /collections (or first age collection)
+    - 0–2 Years → age-0-2-years
+    - 3–5 Years → age-0-2-years-copy
+    - 6–8 Years → age-3-5-years-copy
+    - 9–12 Years → age-6-8-years-copy
+    - 13+ Years → age-9-12-years-copy
+
+  Sale → /collections/best-sellers-copy
+    - Flash Sale → best-sellers-copy
+    - Best Sellers → 13-years-copy
+    - New Arrivals → ride-on
+    - Premium → flash-sale-copy
+    - Trending → premium-copy
+
+  Utility tops (optional, no children):
+    - Contact → /pages/contact (or existing contact URL)
+    - All collections → /collections
+
+  EXCLUDE from menu and collection index:
+    menubar, search, frontpage
+{% endcomment %}
